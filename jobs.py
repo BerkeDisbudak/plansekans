@@ -45,6 +45,22 @@ def event(jid,label):
         items.append({"label":label,"at":time.time()})
         c.execute("UPDATE jobs SET events=? WHERE id=?",(json.dumps(items,ensure_ascii=False),jid))
 
+def similarity_events(jid,project,rendered=False):
+    """Warn, never block: compare with the last finished projects before and after rendering."""
+    import originality
+    try:
+        hashes=originality.render_hashes(DATA,jid,write=True) if rendered else None
+        report=originality.check(project,hashes)
+        if rendered:
+            (DATA/(jid+".originality.json")).write_text(json.dumps(report,ensure_ascii=False,indent=1),encoding="utf-8")
+        stage="Görsel ve metin" if rendered else "Metin ve yapı"
+        for warning in report["warnings"]:
+            event(jid,warning)
+        if not report["warnings"]:
+            event(jid,f"{stage} özgünlük kontrolü: son {len(report['compared'])} projeyle eşik aşılmadı")
+    except Exception as err:
+        event(jid,"Özgünlük kontrolü yapılamadı: "+str(err)[:160])
+
 def draft_changes(project,kind,output,brief=None):
     field=TASKS[kind]["field"]
     route=voice_direction.for_task(kind,project) if brief is None and project is not None else (brief or {})
@@ -337,6 +353,7 @@ def start(key,rev,kind,provider="codex",request=None,workflow=None,supersede=Non
                 if kind!="render":
                     from narration import configured_scenes
                     timeline=configured_scenes(project)
+                similarity_events(jid,project)
                 event(jid,"Kompozisyon hazırlanıyor · "+kind)
                 if kind in ("remotion","hyperframes"):
                     from engines import render_engine
@@ -351,6 +368,7 @@ def start(key,rev,kind,provider="codex",request=None,workflow=None,supersede=Non
                 finish(dest,timeline,project.get("mix",{}),DATA/(jid+".dialogue.wav"))
                 (DATA/(jid+".timeline.json")).write_text(json.dumps(timeline,ensure_ascii=False),encoding="utf-8")
                 (DATA/(jid+".srt")).write_text(subtitles(timeline,project["format"]=="Shorts"),encoding="utf-8")
+                similarity_events(jid,project,rendered=True)
                 answer="MP4"
             else:
                 video=None

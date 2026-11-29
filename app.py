@@ -181,6 +181,14 @@ def application(local):
                     break
         return jsonify(report)
 
+    @app.get("/api/p/<key>/originality")
+    def originality_report(key):
+        import originality
+        project=store.get(key)
+        with store.db() as c:
+            own=c.execute("SELECT id FROM jobs WHERE project=? AND state='done' AND kind IN ('render','master','remotion','hyperframes','montage') ORDER BY COALESCE(finished,created) DESC LIMIT 1",(key,)).fetchone()
+        return jsonify(originality.check(project,originality.render_hashes(store.DATA,own[0]) if own else None))
+
     @app.get("/api/p/<key>/job-skills/<kind>")
     def job_skills(key,kind):
         if kind not in editorial.TASKS:

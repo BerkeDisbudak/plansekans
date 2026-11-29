@@ -11,6 +11,7 @@ os.environ.pop("ATOLYE_DATA", None)
 for key in ("ATOLYE_AZURE_SPEECH_KEY", "ATOLYE_ELEVENLABS_KEY"):
     os.environ.pop(key, None)
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import pytest  # noqa: E402
 import store  # noqa: E402
@@ -19,6 +20,11 @@ import store  # noqa: E402
 @pytest.fixture
 def data(tmp_path, monkeypatch):
     monkeypatch.setattr(store, "DATA", tmp_path)
+    # Modules that did `from store import DATA` keep their own binding; point them here too.
+    for name in ("jobs", "voice_engines"):
+        module = sys.modules.get(name)
+        if module is not None and hasattr(module, "DATA"):
+            monkeypatch.setattr(module, "DATA", tmp_path)
     store.initialize()
     return tmp_path
 
