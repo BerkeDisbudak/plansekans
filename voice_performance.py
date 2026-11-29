@@ -20,10 +20,12 @@ def split_take(scene):
     chunks=[]
     for sentence in re.split(r"(?<=[.!?…])\s+",text.strip()):
         pieces=re.split(r"(\[\[[^\]]+\]\])",sentence)
-        last=max((i for i,p in enumerate(pieces) if p.strip()),default=-1)
+        # Punctuation left after a closing [[emphasis]] has nothing to speak; engines write empty audio for it.
+        spoken=[i for i,p in enumerate(pieces) if re.search(r"\w",p)]
+        last=spoken[-1] if spoken else -1
         for i,piece in enumerate(pieces):
             phrase=piece.strip()
-            if not phrase:
+            if i not in spoken:
                 continue
             marked=phrase.startswith("[[") and phrase.endswith("]]")
             question=i==last and sentence.endswith("?")
