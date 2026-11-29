@@ -10,16 +10,19 @@ import time
 from urllib.request import urlopen
 
 import store
-from runtime_paths import WORK
+from runtime_paths import WORK, venv_python
 
 ROOT=Path(os.environ.get("ATOLYE_OPENMONTAGE",WORK/"OpenMontage"))
-PY=ROOT/".venv"/"Scripts"/"python.exe"
+VENV=ROOT/".venv"
+PY=venv_python(VENV)
 PORT=8750
 URL=f"http://127.0.0.1:{PORT}"
 LOCK=threading.Lock()
 
 def ready():
-    return PY.is_file() and (ROOT/"backlot"/"__main__.py").is_file() and (ROOT/".venv"/"Lib"/"site-packages"/"fastapi").exists()
+    if not PY.is_file() or not (ROOT/"backlot"/"__main__.py").is_file():
+        return False
+    return (VENV/"Lib"/"site-packages"/"fastapi").is_dir() or any((VENV/"lib").glob("python*/site-packages/fastapi"))
 
 def healthy():
     try:

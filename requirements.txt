@@ -5,6 +5,7 @@ mcp==1.30.0
 piper-tts==1.8.0
 kokoro-onnx==0.6.1
 faster-whisper==1.2.1
+pywin32==312; sys_platform == "win32"
 winrt-Windows.Media.SpeechSynthesis==4!10.0.28000.2957; sys_platform == "win32"
 winrt-Windows.Storage.Streams==4!10.0.28000.2957; sys_platform == "win32"
 winrt-Windows.Foundation.Collections==4!10.0.28000.2957; sys_platform == "win32"

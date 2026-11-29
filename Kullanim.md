@@ -2,6 +2,8 @@
 
 [Yapım masasını aç](http://127.0.0.1:8741/). Windows’ta yeniden açmak için yanındaki **Studyoyu Baslat.cmd** dosyasını çalıştır.
 
+Bir makinede ilk kurulum için **Kurulumu Ac.cmd** yerel sesleri ve OpenMontage’ı kurar, hesap bağlantılarını açar. [Komutlar ve hesap önkoşulları](README.md#ek-bileşenleri-kur)
+
 ## İlk yapım
 
 1. **Yeni yapım** ekranında formatı, janrayı, video tipini, görsel stili, render motorunu ve anlatıcıyı seç. **Video uzunluğu** bölümünde bir süre hazır ayarı ya da saniye gir. Yapım masasındaki **Yapım brifi** hedefi, tahmini senaryo uzunluğunu, planlanan kurguyu ve varsa son filmin ölçülen süresini gösterir.

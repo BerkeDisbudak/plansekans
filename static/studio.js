@@ -4,7 +4,7 @@ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const looks={diorama:"3B diorama",engraving:"Gravür",miniature:"Minyatür",flat:"2D düz çizim",vox:"Editoryal / Vox tipi",whatif:"3B what-if"};
 const renders={render:"Sessiz önizleme",master:"Plansekans",remotion:"Remotion",hyperframes:"HyperFrames",montage:"OpenMontage teslim"};
 const statusText={running:"Çalışıyor",queued:"İstemcide bekliyor",done:"Hazır",error:"Hata",cancelled:"İptal edildi",superseded:"Revizyon istendi"};
-const pages={desk:"Yapım masası",brief:"Yapım brifi",research:"Araştırma",script:"Senaryo",edit:"Kurgu",voice:"Seslendirme",agents:"Ajan masası",per:"Kanal ve rakipler",analysis:"Video analizi",library:"Kütüphane",skills:"Beceriler"};
+const pages={desk:"Yapım masası",brief:"Yapım brifi",research:"Araştırma",script:"Senaryo",edit:"Kurgu",voice:"Seslendirme",agents:"Ajan masası",per:"Kanal ve rakipler",analysis:"Video analizi",library:"Kütüphane",skills:"Beceriler",setup:"Kurulum"};
 const symbols={desk:"M3 4h14v12H3z M3 9h14 M8 9v7",research:"M12 12l5 5 M14 8a6 6 0 1 1-12 0 6 6 0 0 1 12 0",script:"M5 2h8l3 3v13H5z M8 9h5m-5 4h5",edit:"M3 4h14v12H3z M7 4v12m6-12v12 M3 10h14",voice:"M8 4a2 2 0 0 1 4 0v6a2 2 0 0 1-4 0z M5 9a5 5 0 0 0 10 0 M10 14v4",agents:"M10 2v4m0 8v4M2 10h4m8 0h4 M7 7h6v6H7z",per:"M3 17h15 M5 15V9m5 6V4m5 11V7",analysis:"M2 15l4-5 4 2 6-8",library:"M4 3h4v14H4z M9 3h3v14H9z M13 4l3-1 3 13-3 1z"};
 let home,me,p,jobs=[],flows=[],versions=[],page="desk",dirty=false,checking=false,toastTimer,editor,activeJob,pollToken=0;
 let provider="codex", libraryFilter="", scriptTab="script", agentGroup="";
@@ -89,7 +89,7 @@ function canLeave(){
 function nav(){
  $("#projectSelect").innerHTML=opts(Object.fromEntries(home.projects.map(x=>[x.id,x.title])),p.id);
  const group=(label,keys)=>'<div class="navtitle">'+label+'</div>'+keys.map(k=>'<button class="navItem '+(page===k?"sel":"")+'" data-cmd="page" '+attr("key",k)+'><svg viewBox="0 0 20 20" aria-hidden="true"><path d="'+(symbols[k]||symbols.library)+'"/></svg>'+pages[k]+'</button>').join("");
- $("#nav").innerHTML=group("Yapım",["desk","brief","research","script","edit","voice"])+group("Stüdyo",["agents","per","analysis","library","skills"]);
+ $("#nav").innerHTML=group("Yapım",["desk","brief","research","script","edit","voice"])+group("Stüdyo",["agents","per","analysis","library","skills","setup"]);
 }
 async function load(key){
  [p,jobs,flows,versions]=await Promise.all([api("p/"+key),api("p/"+key+"/jobs"),api("p/"+key+"/workflows"),api("p/"+key+"/versions")]);
@@ -321,6 +321,26 @@ function skillDesk(){
   (!s.installed&&s.installable&&me.seat==="owner"?btn("Projeye kur","skill-install","primary",attr("id",s.id)):"")+
   (s.url?'<a href="'+esc(s.url)+'" target="_blank" rel="noopener">Kaynak ↗</a>':"")+'</div></article>').join("")+'</div>';
 }
+function setupDesk(){
+ return title("Kurulum","Komutları Plansekans’ın çalıştığı Windows bilgisayarında çalıştır.",btn("Durumu yenile","setup-refresh"))+
+  section("Yerel bileşenleri kur",'<p><strong>Kurulumu Ac.cmd</strong> dosyasını aç veya depo klasöründe çalıştır.</p>'+
+    '<p><code>python setup_studio.py install --all</code></p>')+'<div id="setup-status" class="mt" role="status">Kurulum durumu okunuyor…</div>';
+}
+async function refreshSetup(){
+ const slot=$("#setup-status");
+ if(!slot)return;
+ try{
+  const s=await api("setup/status");
+  if(!slot.isConnected)return;
+  const list=items=>'<dl class="setup-list">'+items.map(([name,state,command])=>'<div><dt>'+esc(name)+'</dt>'+
+   '<dd>'+esc(typeof state==="string"?state:state?"Hazır":"Bekliyor")+'</dd><dd><code>python setup_studio.py '+esc(command)+'</code></dd></div>').join("")+'</dl>';
+  slot.innerHTML='<div class="two">'+
+   section("Bileşenler",list([["Piper",s.piper+" / "+s.piperTotal+" ses","install --piper"],["Kokoro",s.kokoro,"install --kokoro"],
+    ["OpenMontage",s.openmontage,"install --openmontage"],["YouTube araştırma araçları",s.youtubeTools,"install --youtube"]]))+
+   section("Hesap bağlantıları",list([["Azure Neural",s.azure,"connect azure"],["ElevenLabs",s.elevenlabs,"connect elevenlabs"],
+    ["YouTube Studio",s.youtubeStudio,"connect youtube-studio"],["YouTube Data API",s.youtubeData,"connect youtube-data"]]))+'</div>';
+ }catch(error){if(slot.isConnected)slot.textContent=error.message}
+}
 function analysis(){
  return title("Video analizi","Bir YouTube bağlantısını incele veya Studio ölçümlerini kurguyla eşleştir.")+
  section("YouTube bağlantısından analiz",input("analysis-url","YouTube video veya Shorts bağlantısı","","text",'inputmode="url" maxlength="1800" placeholder="https://www.youtube.com/watch?v=…"')+
@@ -411,8 +431,9 @@ function resultPreview(job){
 function draw(){
  editor?.destroy?.();editor=null;nav();rememberLocation();
  const m=$("#main");
- const templates={desk:board,brief:briefDesk,research,script:screenplay,agents:agentDesk,analysis,library,skills:skillDesk};
+ const templates={desk:board,brief:briefDesk,research,script:screenplay,agents:agentDesk,analysis,library,skills:skillDesk,setup:setupDesk};
  if(templates[page])m.innerHTML=templates[page]();
+ if(page==="setup")refreshSetup();
  if(page==="edit"||page==="voice"){
   const voice=page==="voice";
   const agent=voice?writerStrip("voiceplan","Senaryoyu telaffuz, vurgu ve durakları ayarlanmış anlatım parçalarına böler."):
@@ -554,6 +575,7 @@ async function dispatch(b){
   case "script-tab":if(canLeave()){scriptTab=k;dirty=false;draw()}break;
   case "agent-tab":agentTab=k;draw();break;
   case "agent-group":agentGroup=k;draw();break;
+  case "setup-refresh":await refreshSetup();break;
   case "writing-flow":{
    if(!canLeave())break;
    flowId=flows.find(f=>f.template==="writing"&&f.state!=="complete")?.id||"";

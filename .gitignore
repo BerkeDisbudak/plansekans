@@ -8,6 +8,8 @@ node_modules/
 !.env.example
 *.sqlite*
 *.log
+*.dpapi
+client_secret*.json
 /remote.txt
 /.mcp.json
 /.codex/config.toml

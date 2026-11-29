@@ -8,6 +8,8 @@ import re
 import shutil
 import statistics
 import subprocess
+import sys
+import importlib.util
 import time
 import unicodedata
 from datetime import date, datetime, timedelta, timezone
@@ -16,9 +18,10 @@ from urllib import error, parse, request as http
 
 from flask import Blueprint, g, jsonify, request
 import store
+from local_credentials import read_credentials
 
 bp = Blueprint("performance", __name__, url_prefix="/api/performance")
-TOKEN = Path.home() / ".openclaw" / "skills-config" / "youtube" / "token.json"
+TOKEN = Path(os.getenv("ATOLYE_YOUTUBE_TOKEN_PATH", Path.home() / ".openclaw" / "skills-config" / "youtube" / "token.json"))
 YT = "YouTube Analytics API"
 CSV = "YouTube Studio CSV"
 FORMATS = ("Shorts", "Video", "Canlı")
@@ -194,11 +197,17 @@ def fetch(url, params=None, token=None, form=None):
     except (OSError,ValueError):
         raise ValueError("Google hizmetine ulaşılamadı. Bağlantıyı kontrol edin veya Studio CSV aktarın.") from None
 
+def youtube_connected():
+    return bool(read_credentials("youtube-studio").get("refresh_token") or TOKEN.is_file())
+
+def youtube_api_key():
+    return os.getenv("YOUTUBE_API_KEY") or read_credentials("youtube-data").get("key","")
+
 def analytics_token():
-    if not TOKEN.is_file():
-        raise ValueError("YouTube araştırma aracı için yerel OAuth oturumu bulunamadı. Studio CSV aktarabilirsiniz.")
     try:
-        data = json.loads(TOKEN.read_text(encoding="utf-8"))
+        data = read_credentials("youtube-studio")
+        if not data and TOKEN.is_file():
+            data = json.loads(TOKEN.read_text(encoding="utf-8"))
         if data.get("refresh_token"):
             return fetch("https://oauth2.googleapis.com/token", form={k:data[k] for k in ("refresh_token","client_id","client_secret")} | {"grant_type":"refresh_token"})["access_token"]
         return data["token"]
@@ -286,8 +295,14 @@ def record_snapshot(key,fmt,meta,counts,source,captured):
         conn.execute("""INSERT INTO yt_snapshots VALUES(?,?,?,?,?,?) ON CONFLICT(video,captured,source)
         DO UPDATE SET views=excluded.views,likes=excluded.likes,comments=excluded.comments""",(key,stamp,source,*numbers))
 
+def yt_dlp():
+    if importlib.util.find_spec("yt_dlp"):
+        return [sys.executable,"-m","yt_dlp"]
+    executable=shutil.which("yt-dlp")
+    return [executable] if executable else []
+
 def public_data(key):
-    api_key=os.getenv("YOUTUBE_API_KEY")
+    api_key=youtube_api_key()
     if api_key:
         items=fetch("https://www.googleapis.com/youtube/v3/videos", {"part":"statistics,snippet","id":key,"key":api_key}).get("items",[])
         if not items:
@@ -297,11 +312,11 @@ def public_data(key):
         stats=item.get("statistics",{})
         return (dict(channel=s["channelTitle"]+" · "+s["channelId"],title=s["title"],published=s["publishedAt"][:10]),
                 dict(views=stats.get("viewCount"),likes=stats.get("likeCount"),comments=stats.get("commentCount")), "YouTube Data API")
-    exe=shutil.which("yt-dlp")
+    exe=yt_dlp()
     if not exe:
         raise ValueError("Açık video verisi için yt-dlp veya YOUTUBE_API_KEY gerekli. Ölçümü elle girebilirsiniz.")
     try:
-        cmd=[exe,"--ignore-config","--dump-single-json","--skip-download","--no-playlist","--no-warnings","--socket-timeout","6","--retries","0","--extractor-retries","0","--","https://www.youtube.com/watch?v="+key]
+        cmd=[*exe,"--ignore-config","--dump-single-json","--skip-download","--no-playlist","--no-warnings","--socket-timeout","6","--retries","0","--extractor-retries","0","--","https://www.youtube.com/watch?v="+key]
         res=subprocess.run(cmd,capture_output=True,encoding="utf-8",errors="replace",timeout=28,creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
         if res.returncode:
             raise ValueError()
@@ -383,8 +398,8 @@ def reports_list(conn):
 @bp.get("")
 def status():
     with store.db() as conn:
-        return jsonify(reports=reports_list(conn),competitors=watched(conn),channels=[json.loads(r["payload"]) | {"captured":r["captured"]} for r in conn.execute("SELECT * FROM yt_channels ORDER BY captured DESC")],oauth=TOKEN.is_file(),
-                       public_source="YouTube Data API" if os.getenv("YOUTUBE_API_KEY") else "yt-dlp" if shutil.which("yt-dlp") else "Elle giriş")
+        return jsonify(reports=reports_list(conn),competitors=watched(conn),channels=[json.loads(r["payload"]) | {"captured":r["captured"]} for r in conn.execute("SELECT * FROM yt_channels ORDER BY captured DESC")],oauth=youtube_connected(),
+                       public_source="YouTube Data API" if youtube_api_key() else "yt-dlp" if yt_dlp() else "Elle giriş")
 
 @bp.get("/report/<int:key>")
 def report_detail(key):
@@ -437,7 +452,7 @@ def channel_url(raw):
 @bp.post("/channel")
 def read_channel():
     canonical,selection=channel_url(request.get_json().get("url"))
-    api_key=os.getenv("YOUTUBE_API_KEY")
+    api_key=youtube_api_key()
     if api_key:
         channels=fetch("https://www.googleapis.com/youtube/v3/channels",selection|{"part":"snippet,statistics,contentDetails","key":api_key}).get("items",[])
         if not channels:
@@ -449,11 +464,11 @@ def read_channel():
         entry={"title":chan["snippet"]["title"],"source":"YouTube Data API","videos":videos,"views":stats.get("viewCount"),
                "subscribers":None if stats.get("hiddenSubscriberCount") else stats.get("subscriberCount"),"video_count":stats.get("videoCount")}
     else:
-        exe=shutil.which("yt-dlp")
+        exe=yt_dlp()
         if not exe:
             raise ValueError("Kanal taraması için yt-dlp veya YOUTUBE_API_KEY gerekli.")
         try:
-            res=subprocess.run([exe,"--ignore-config","--flat-playlist","--dump-single-json","--playlist-end","10","--no-warnings",
+            res=subprocess.run([*exe,"--ignore-config","--flat-playlist","--dump-single-json","--playlist-end","10","--no-warnings",
                 "--socket-timeout","6","--retries","0","--extractor-retries","0","--",canonical+"/videos"],
                 capture_output=True,encoding="utf-8",errors="replace",timeout=25,creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
             if res.returncode:

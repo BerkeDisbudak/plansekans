@@ -31,7 +31,7 @@ window.performanceDesk = async function performanceDesk(root, {api, say, esc, pr
     draw();
   }
   function draw() {
-    root.innerHTML=`<section class="card"><h2>Kanal performansı</h2><p class="muted">${state.oauth?"YouTube araştırma aracında yerel hesap kaydı bulundu.":"Kanal henüz bağlı değil. Studio’nun gelişmiş modundan CSV aktarabilir veya YouTube araştırma aracında salt okunur OAuth oturumu açabilirsiniz."}</p>
+    root.innerHTML=`<section class="card"><h2>Kanal performansı</h2><p class="muted">${state.oauth?"YouTube Studio için yerel hesap bağlantısı bulundu.":"Studio CSV’si aktarabilir veya Kurulum ekranındaki salt okunur YouTube Studio bağlantısını kullanabilirsiniz."}</p>
       <div class="grid"><details><summary>Studio CSV aktar</summary><form data-op="import">
       <p class="hint">İçerik tablosu veya günlük çizelge CSV dosyasını seçin. Tarihleri Studio’da dışa aktardığınız dönemle eşleştirin.</p>
       ${form("Kanal adı",field("channel","text","required value='Kanalım' maxlength='160'"))}

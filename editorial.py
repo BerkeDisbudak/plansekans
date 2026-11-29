@@ -1,8 +1,10 @@
 """Editorial job contracts and the locally available research adapters."""
 from pathlib import Path
 import os
+import importlib.util
 import re
 import subprocess
+import sys
 from youtube import video_id
 
 ROOT=Path(__file__).resolve().parent
@@ -73,7 +75,7 @@ def guide_text(name):
     sections=re.findall(r"^## (Execution Steps|Quality Criteria)\s*\n(.*?)(?=^## |\Z)",text,re.M|re.S)
     return "\n".join(v[:2400] for _,v in sections)
 
-SKILL=Path.home()/".codex"/"skills"/"youtube-research"/"scripts"/"yt_video.py"
+SKILL=Path(os.getenv("ATOLYE_YT_SKILL",Path.home()/".codex"/"skills"/"youtube-research"/"scripts"/"yt_video.py"))
 INTERPRETER=Path(os.getenv("ATOLYE_YT_PYTHON",Path.home()/"Documents/Codex/2026-11-08/rem/tools/youtube-skill/.venv/Scripts/python.exe"))
 
 def evidence(spec,request):
@@ -83,9 +85,22 @@ def evidence(spec,request):
     if request.get("sample","").strip():
         return "Editörün sağladığı örneklem:\n"+request["sample"]
     key=video_id(request.get("url",""))
-    if not (SKILL.exists() and INTERPRETER.exists()):
+    if tool=="transcript" and importlib.util.find_spec("youtube_transcript_api"):
+        args=[sys.executable,str(ROOT/"transcript_worker.py"),key]
+    elif tool=="comments":
+        from performance import fetch,youtube_api_key
+        api_key=youtube_api_key()
+        if api_key:
+            result=fetch("https://www.googleapis.com/youtube/v3/commentThreads",{
+                "part":"snippet","videoId":key,"order":"relevance","maxResults":20,"textFormat":"plainText","key":api_key})
+            comments=[item["snippet"]["topLevelComment"]["snippet"]["textDisplay"] for item in result.get("items",[])]
+            return ("YouTube Data API · "+str(len(comments))+" yorum:\n"+"\n".join(comments))[:16000]
+        args=None
+    else:
+        args=None
+    if args is None and not (SKILL.exists() and INTERPRETER.exists()):
         raise ValueError("YouTube araştırma aracı bulunamadı. Dökümü veya yorum örneklemini görev formuna ekleyin.")
-    args=[str(INTERPRETER),str(SKILL),tool,key]+(["--timed"] if tool=="transcript" else ["--max","20"])
+    args=args or [str(INTERPRETER),str(SKILL),tool,key]+(["--timed"] if tool=="transcript" else ["--max","20"])
     try:
         r=subprocess.run(args,capture_output=True,encoding="utf-8",errors="replace",timeout=23,
                          env=os.environ|{"PYTHONIOENCODING":"utf-8"},creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))

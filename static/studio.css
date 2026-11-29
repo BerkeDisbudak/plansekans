@@ -82,6 +82,8 @@
 .writer-strip .actions{margin:0;flex-shrink:0}
 .voice-directions{padding-left:21px}.voice-directions>li{margin:8px 0;border-bottom:1px solid var(--rule);padding-bottom:8px}
 .voice-directions p{margin:4px 0 0}
+.setup-list{margin:0}.setup-list>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;border-top:1px solid var(--rule);padding:10px 0}
+.setup-list dt{font-weight:650}.setup-list dd{margin:0;color:var(--dim)}.setup-list dd:last-child{grid-column:1 / -1;overflow-wrap:anywhere}
 .style-gallery,.creator-studies{margin-bottom:24px}
 .style-specimen{padding:12px}.style-specimen h3{margin:10px 0 4px}.style-specimen p{margin:0 0 10px;color:var(--dim)}
 .style-image{width:100%;padding:0;overflow:hidden;border-radius:4px;display:block}

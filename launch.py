@@ -101,16 +101,25 @@ def tunnel():
         time.sleep(.5)
     raise RuntimeError("Uzak tünel açılamadı. Yerel stüdyo çalışıyor. Ağ bağlantısını kontrol edip başlatıcıyı tekrar açın.")
 
+def ensure_runtime():
+    DATA.mkdir(exist_ok=True,parents=True)
+    runtime=venv_python(WORK/"runtime")
+    deps=ROOT/"requirements.txt"
+    stamp=runtime.parent.parent/".plansekans-requirements"
+    expected=hashlib.sha256(deps.read_bytes()).hexdigest()
+    if not runtime.exists():
+        subprocess.run(["uv","venv","--python","3.11",str(WORK/"runtime")],check=True)
+    if not stamp.is_file() or stamp.read_text(encoding="ascii")!=expected:
+        subprocess.run(["uv","pip","install","--python",str(runtime),"-r",str(deps)],check=True)
+        stamp.write_text(expected,encoding="ascii")
+    return runtime
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("--no-browser",action="store_true")
     parser.add_argument("--share",action=argparse.BooleanOptionalAction,default=LEGACY_LAYOUT)
     args=parser.parse_args()
-    DATA.mkdir(exist_ok=True,parents=True)
-    runtime=venv_python(WORK/"runtime")
-    if not runtime.exists():
-        subprocess.run(["uv","venv","--python","3.11",str(WORK/"runtime")],check=True)
-        subprocess.run(["uv","pip","install","--python",str(runtime),"-r",str(ROOT/"requirements.txt")],check=True)
+    runtime=ensure_runtime()
     configure(runtime)
     if not alive():
         proc=hidden([str(runtime),"-B",str(ROOT/"app.py")],DATA/"app.log")

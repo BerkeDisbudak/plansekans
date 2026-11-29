@@ -1,4 +1,5 @@
 import hashlib
+import importlib.util
 import io
 import json
 import os
@@ -152,6 +153,16 @@ def application(local):
     @app.get("/api/skills")
     def skills():
         return jsonify(studio_skills.entries())
+
+    @app.get("/api/setup/status")
+    def setup_status():
+        from performance import youtube_api_key,youtube_connected,yt_dlp
+        from voice_engines import PIPER,azure_ready,eleven_ready,kokoro_ready,piper_ready
+        return jsonify(piper=sum(piper_ready(key) for key in PIPER),piperTotal=len(PIPER),kokoro=kokoro_ready(),
+                       openmontage=montage_bridge.ready(),youtubeTools=bool(yt_dlp()) and
+                          importlib.util.find_spec("youtube_transcript_api") is not None,
+                       azure=azure_ready(),elevenlabs=eleven_ready(),youtubeStudio=youtube_connected(),
+                       youtubeData=bool(youtube_api_key()))
 
     @app.get("/api/style-sample/<style>.<extension>")
     def style_sample(style,extension):

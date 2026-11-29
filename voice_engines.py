@@ -13,6 +13,7 @@ import wave
 from xml.sax.saxutils import escape
 
 from store import DATA
+from local_credentials import read_credentials
 
 MODELS=Path(os.getenv("ATOLYE_VOICE_MODELS",DATA))
 
@@ -49,11 +50,22 @@ def kokoro_ready():
     folder=MODELS/"kokoro"
     return bool(importlib.util.find_spec("kokoro_onnx") and all((folder/name).is_file() for name in ("kokoro-v1.0.int8.onnx","voices-v1.0.bin")))
 
+def azure_settings():
+    key=os.getenv("ATOLYE_AZURE_SPEECH_KEY")
+    if key:
+        return key,os.getenv("ATOLYE_AZURE_SPEECH_REGION","")
+    saved=read_credentials("azure")
+    return saved.get("key",""),saved.get("region","")
+
 def azure_ready():
-    return bool(os.getenv("ATOLYE_AZURE_SPEECH_KEY") and re.fullmatch(r"[a-z0-9]{2,30}",os.getenv("ATOLYE_AZURE_SPEECH_REGION","")))
+    key,region=azure_settings()
+    return bool(key and re.fullmatch(r"[a-z0-9]{2,30}",region))
+
+def eleven_key():
+    return os.getenv("ATOLYE_ELEVENLABS_KEY") or read_credentials("elevenlabs").get("key","")
 
 def eleven_ready():
-    return bool(os.getenv("ATOLYE_ELEVENLABS_KEY"))
+    return bool(eleven_key())
 
 def request(url,headers,data=None):
     try:
@@ -65,7 +77,7 @@ def request(url,headers,data=None):
         raise ValueError("Ses sağlayıcısına erişilemedi. Ağ bağlantısını kontrol edin.") from None
 
 def eleven_voices():
-    key=os.getenv("ATOLYE_ELEVENLABS_KEY")
+    key=eleven_key()
     if not key:
         raise ValueError("ElevenLabs hesabı henüz bağlı değil.")
     body=json.loads(request("https://api.elevenlabs.io/v2/voices?page_size=100",{"xi-api-key":key}))
@@ -80,8 +92,8 @@ def catalog(windows):
         {"id":"piper","name":"Piper · yerel","ready":any(piper_ready(v) for v in PIPER),"status":"Türkçe ve çok dilli ONNX modelleri"},
         {"id":"kokoro","name":"Kokoro · yerel","ready":kokoro_ready(),"status":"İngilizce anlatıcı seti"},
         *([{"id":"windows","name":"Windows · yerel","ready":bool(windows),"status":"Windows’ta kurulu konuşmacılar"}] if sys.platform=="win32" else []),
-        {"id":"azure","name":"Azure Neural · bulut","ready":azure_ready(),"status":"ATOLYE_AZURE_SPEECH_KEY ve ATOLYE_AZURE_SPEECH_REGION gerekli"},
-        {"id":"elevenlabs","name":"ElevenLabs · bulut","ready":eleven_ready(),"status":"ATOLYE_ELEVENLABS_KEY gerekli"},
+        {"id":"azure","name":"Azure Neural · bulut","ready":azure_ready(),"status":"Yerel kurulum aracından Azure hesabını bağla" if sys.platform=="win32" else "ATOLYE_AZURE_SPEECH_KEY ve ATOLYE_AZURE_SPEECH_REGION gerekli"},
+        {"id":"elevenlabs","name":"ElevenLabs · bulut","ready":eleven_ready(),"status":"Yerel kurulum aracından ElevenLabs hesabını bağla" if sys.platform=="win32" else "ATOLYE_ELEVENLABS_KEY gerekli"},
         {"id":"recording","name":"Kendi kaydım","ready":True,"status":"Sahneye yüklenen WAV dosyası"},
         {"id":"silent","name":"Sessiz","ready":True,"status":"Yalnızca görüntü ve altyazı"}]}
 
@@ -119,7 +131,7 @@ def synthesize(engine,s,output):
     elif engine=="azure":
         if not azure_ready() or key not in AZURE or AZURE[key][1]!=lang:
             raise ValueError("Azure Neural için hesabı bağlayıp bu dilde bir ses seçin.")
-        region=os.environ["ATOLYE_AZURE_SPEECH_REGION"]
+        subscription,region=azure_settings()
         parts=re.split(r"(\[\[[^\]]+\]\])",text)
         marked="".join(f'<prosody rate="-6%" pitch="+4%">{escape(part[2:-2])}</prosody>' if part.startswith("[[") and part.endswith("]]") else escape(part) for part in parts)
         gap=int(s.get("pauseMs",0))
@@ -127,7 +139,7 @@ def synthesize(engine,s,output):
             marked=re.sub(r"(?<=[.!?])\s+",f'<break time="{gap}ms"/> ',marked)
         ssml=f'<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="{lang}"><voice name="{key}">{marked}</voice></speak>'
         audio=request(f"https://{region}.tts.speech.microsoft.com/cognitiveservices/v1",
-                      {"Ocp-Apim-Subscription-Key":os.environ["ATOLYE_AZURE_SPEECH_KEY"],"Content-Type":"application/ssml+xml",
+                      {"Ocp-Apim-Subscription-Key":subscription,"Content-Type":"application/ssml+xml",
                        "X-Microsoft-OutputFormat":"riff-24khz-16bit-mono-pcm"},ssml.encode())
         output.write_bytes(audio)
     elif engine=="elevenlabs":
@@ -138,7 +150,7 @@ def synthesize(engine,s,output):
                          "voice_settings":{"stability":round(.72-strength*.25,2),"similarity_boost":.78,
                                            "style":round(strength*.34,2),"use_speaker_boost":True}},ensure_ascii=False).encode()
         audio=request(f"https://api.elevenlabs.io/v1/text-to-speech/{key}?output_format=mp3_44100_128",
-            {"xi-api-key":os.environ["ATOLYE_ELEVENLABS_KEY"],"Content-Type":"application/json"},body)
+            {"xi-api-key":eleven_key(),"Content-Type":"application/json"},body)
         output.write_bytes(audio)
     else:
         raise ValueError("Geçersiz ses motoru.")
