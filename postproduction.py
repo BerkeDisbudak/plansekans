@@ -65,7 +65,7 @@ def finish(movie,scenes,mix,dialogue):
     music=path_for("music",mix.get("musicId"))
     if mix.get("musicId") and not music:
         raise ValueError("Projeye bağlanan müzik dosyası bulunamadı.")
-    if not layers and not music:
+    if not layers and not music and not voice:
         return
     args=["ffmpeg","-v","error","-nostdin","-y","-filter_complex_threads","2","-i",movie]
     filters=[]
@@ -92,16 +92,19 @@ def finish(movie,scenes,mix,dialogue):
         fade=min(.35,length/3)
         filters.append(f"[{music_index}:a]atrim=duration={length},asetpts=PTS-STARTPTS,volume={volume},afade=t=in:d={fade},afade=t=out:st={length-fade}:d={fade}[music]")
         if voice and mix.get("musicDuck",True):
-            filters.extend(["[0:a]asplit=2[speech][control]","[music][control]sidechaincompress=threshold=0.025:ratio=8:attack=25:release=320[bed]","[speech][bed]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.95[a]"])
+            filters.extend(["[0:a]asplit=2[speech][control]","[music][control]sidechaincompress=threshold=0.025:ratio=8:attack=25:release=320[bed]","[speech][bed]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.95[mixed]"])
         elif voice:
-            filters.append("[0:a][music]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.95[a]")
+            filters.append("[0:a][music]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.95[mixed]")
         else:
-            filters.append("[music]anull[a]")
+            filters.append("[music]anull[mixed]")
+    if music or voice:
+        # Delivery loudness for YouTube/Reels: one-pass EBU R128 to -14 LUFS, -1.5 dBTP (QA window is -16…-13).
+        filters.append(("[mixed]" if music else "[0:a]")+"loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[a]")
     with tempfile.TemporaryDirectory(dir=movie.parent) as tmp:
         final=Path(tmp)/"mixed.mp4"
         if filters:
             args+=["-filter_complex",";".join(filters)]
-        args+=["-map","0:v" if previous=="0:v" else f"[{previous}]", "-map","[a]" if music else "0:a?",
+        args+=["-map","0:v" if previous=="0:v" else f"[{previous}]", "-map","[a]" if music or voice else "0:a?",
                "-c:v","copy" if previous=="0:v" else "libx264","-c:a","aac","-t",length,"-movflags","+faststart",final]
         command(args,800)
         os.replace(final,movie)
