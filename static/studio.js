@@ -333,6 +333,7 @@ function analysis(){
  '<label class="field" for="import">CSV veya TXT yükle</label><input type="file" id="import" accept=".csv,.txt"><p class="hint">Sütunlar: saniye,tutma_yuzdesi veya elapsedVideoTimeRatio,audienceWatchRatio.</p>'+
  '<div class="toolbar"><label for="timeline">Kurgu</label><select id="timeline"><option value="">Mevcut sahneler</option>'+jobs.filter(j=>renders[j.kind]&&j.state==="done").map(j=>'<option value="'+j.id+'">'+fromJob(j)+' · v'+j.rev+'</option>').join("")+'</select>'+
  btn("Sahnelerle eşleştir","align")+btn("Ölçümleri kaydet","save","primary",attr("field","metrics"))+'</div><div id="aligned"></div>')+
+ '<div class="mt">'+section("Playbook önerileri",'<p class="hint">Sahne eşleştirmesinden sonra ajan bir post-mortem ve en fazla 3 kural önerir. Onaylanan kurallar yapım brifine girer.</p><div id="playbook"></div>')+'</div>'+
  '<div class="mt">'+section("Analiz ve sonraki deney",area("analysis","Yorum ve sonraki video",p.analysis,5)+'<div class="actions">'+btn("Analizi kaydet","save","primary",attr("field","analysis"))+btn("Analist görevini aç","task","",attr("key","analysis"))+btn("Kanal raporları","page","",attr("key","per"))+'</div>')+'</div><div id="history" class="mt"></div>';
 }
 function evidenceView(evidence){
@@ -345,7 +346,21 @@ function evidenceView(evidence){
   (transcript.source?'<p>'+esc(transcript.source)+' · '+new Intl.NumberFormat("tr").format(transcript.characters)+' karakter</p>':"")+
   (evidence.warnings.length?'<ul class="hint">'+evidence.warnings.map(w=>'<li>'+esc(w)+'</li>').join("")+'</ul>':"")+'</div>';
 }
+async function loadPlaybook(){
+ const box=$("#playbook");if(!box)return;
+ const data=await api("playbook"),owner=me.seat==="owner";
+ const pending=data.rules.filter(r=>r.state==="pending"),approved=data.rules.filter(r=>r.state==="approved");
+ const rule=r=>'<div class="entry"><strong>'+esc(r.rule)+'</strong>'+(r.evidence?'<p class="hint">'+esc(r.evidence)+'</p>':"")+
+  '<p class="hint">'+esc(r.title||"")+(r.low_data?' · veri az':'')+'</p>'+
+  (r.state==="pending"&&owner?'<div class="actions">'+btn("Onayla","rule-approve","primary",attr("id",r.id))+btn("Reddet","rule-reject","",attr("id",r.id))+'</div>':"")+'</div>';
+ box.innerHTML=(data.dataNote?'<p class="alert">'+esc(data.dataNote)+'</p>':"")+
+  '<h3>Bekleyen</h3>'+(pending.length?pending.map(rule).join(""):'<p class="muted">Bekleyen kural yok.</p>')+
+  '<h3>Onaylı playbook</h3>'+(approved.length?approved.map(rule).join(""):'<p class="muted">Henüz onaylı kural yok.</p>')+
+  (owner?"":'<p class="hint">Kuralları Kurucu onaylar.</p>');
+}
 function refreshSlots(){
+ const pb=$("#playbook");
+ if(pb&&!pb.dataset.loaded){pb.dataset.loaded="1";loadPlaybook().catch(e=>{pb.textContent=e.message})}
  const h=$("#history"),r=$("#recent"),f=$("#flowList");
  const measured=$("#brief-render");
  if(measured){const render=jobs.find(j=>j.state==="done"&&renders[j.kind]&&j.kind!=="render");
@@ -705,8 +720,11 @@ async function dispatch(b){
   }
   case "align":{
    const data=await api(endpoint("retention"),{csv:$("#metrics").value,render:$("#timeline").value});
-   $("#aligned").innerHTML=data.length?'<table class="timetable"><thead><tr><th>Saniye</th><th>Tutma</th><th>Sahne</th></tr></thead><tbody>'+data.slice(0,200).map(r=>'<tr><td>'+r.second+'</td><td>%'+r.percent+'</td><td>'+esc(r.scene)+'</td></tr>').join("")+'</tbody></table>':'<p class="hint">Eşleşen veri bulunamadı. Sütun adlarını ve video süresini kontrol edin.</p>';break;
+   $("#aligned").innerHTML=data.length?'<table class="timetable"><thead><tr><th>Saniye</th><th>Tutma</th><th>Sahne</th></tr></thead><tbody>'+data.slice(0,200).map(r=>'<tr><td>'+r.second+'</td><td>%'+r.percent+'</td><td>'+esc(r.scene)+'</td></tr>').join("")+'</tbody></table><p class="hint">Post-mortem ajan görevi görev geçmişinde açılır (projede açık bir post-mortem varken yenisi açılmaz).</p>':'<p class="hint">Eşleşen veri bulunamadı. Sütun adlarını ve video süresini kontrol edin.</p>';break;
   }
+  case "rule-approve":case "rule-reject":
+   await api("playbook/decide",{id:Number(id),approve:cmd==="rule-approve"});await loadPlaybook();
+   say(cmd==="rule-approve"?"Kural playbook’a eklendi.":"Kural reddedildi.");break;
   case "connections":modal('<h2>Ajan bağlantıları</h2>'+Object.entries(home.providers).map(([k,v])=>'<div class="entry"><strong>'+esc(v)+'</strong> · '+(home.agents[k]?"CLI bulundu":"CLI ve oturum gerekli")+'</div>').join("")+
    '<p>Atolye klasörünü istemcide açın. Kimi için <code>kimi --mcp-config-file .mcp.json</code> kullanın.</p><p class="hint">İstemciye “Plansekans pending_assignments ile görevimi al ve return_draft ile projeye geri gönder” diyebilirsiniz.</p>');break;
   case "play":{const j=latest();if(j)modal('<h2>Son film</h2><video class="fullVideo" controls autoplay playsinline src="/api/render/'+j.id+'?inline=1"></video><div class="outputLinks"><a href="/api/render/'+j.id+'">MP4 indir</a></div>');break}

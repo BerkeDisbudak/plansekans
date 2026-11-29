@@ -64,7 +64,8 @@ def report(project, timeline=None):
                                  "targetWords":round(duration["target"]*pace*.88/60),"effectiveWpm":pace},
             "narrator":cfg|{"locale":cfg["locale"] or LOCALES[p["language"]],"toneLabel":TONES[cfg["tone"]]["name"],
                             "presetDirection":TONES[cfg["tone"]]["direction"]},
-            "quality":[{"id":k,"instruction":QUALITY[k]} for k in checks]}
+            "quality":[{"id":k,"instruction":QUALITY[k]} for k in checks],
+            "playbook":__import__("playbook").approved()}
 
 def validate_duration(project,timeline,final=False):
     p=project["profile"]

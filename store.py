@@ -59,6 +59,9 @@ def initialize():
         CREATE TABLE IF NOT EXISTS versions(id INTEGER PRIMARY KEY, project TEXT, rev INTEGER, field TEXT, value TEXT, created REAL);
         CREATE TABLE IF NOT EXISTS workflows(id TEXT PRIMARY KEY, project TEXT, template TEXT, provider TEXT, step INTEGER, job TEXT, state TEXT, created REAL);
         """)
+    with db() as c:
+        import playbook
+        c.execute(playbook.SCHEMA)
     with db(True) as c:
         if "provider" not in {r["name"] for r in c.execute("PRAGMA table_info(jobs)")}:
             c.execute("ALTER TABLE jobs ADD COLUMN provider TEXT NOT NULL DEFAULT 'codex'")

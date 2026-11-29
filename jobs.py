@@ -62,7 +62,7 @@ def similarity_events(jid,project,rendered=False):
         event(jid,"Özgünlük kontrolü yapılamadı: "+str(err)[:160])
 
 # Agent reviews that write to the job history only (never applied to project fields).
-REVIEWS={"qa_review":{"name":"Görsel QA"}}
+REVIEWS={"qa_review":{"name":"Görsel QA"},"postmortem":{"name":"Post-mortem"}}
 
 def review_provider():
     provider=os.environ.get("ATOLYE_QA_PROVIDER","claude")
@@ -326,6 +326,11 @@ def review_assignment(r):
     if r["kind"]=="qa_review":
         report=json.loads((DATA/(request["source"]+".qa.json")).read_text(encoding="utf-8"))
         item|={"instruction":qa.REVIEW_PROMPT,"qa_report":report,"frames":len(report.get("frames",[]))}
+    elif r["kind"]=="postmortem":
+        import playbook
+        with db() as c:
+            note=playbook.data_note(c)
+        item|={"instruction":playbook.PROMPT,"data_note":note}
     return item
 
 def deliver(jid,output):
@@ -335,6 +340,14 @@ def deliver(jid,output):
         r=c.execute("SELECT kind,project,brief_snapshot FROM jobs WHERE id=? AND state='queued'",(jid,)).fetchone()
         if not r:
             raise ValueError("Açık görev bulunamadı.")
+        postmortem=None
+        if r["kind"]=="postmortem":
+            import playbook
+            text,rules=playbook.parse(output)
+            note=playbook.data_note(c)
+            playbook.record(c,jid,r["project"],rules,note)
+            output=playbook.render_output(text,rules,note)
+            postmortem=len(rules)
         if r["kind"] in ("voiceplan","scenes","production-draft"):
             brief=json.loads(r["brief_snapshot"]) if r["brief_snapshot"] else None
             changes=draft_changes(None if brief else get(r["project"]),r["kind"],output,brief or ({} if r["kind"]=="voiceplan" else None))
@@ -342,6 +355,8 @@ def deliver(jid,output):
         now=time.time()
         trail=json.loads(c.execute("SELECT events FROM jobs WHERE id=?",(jid,)).fetchone()[0] or "[]")
         trail.append({"label":"İstemci taslağı teslim etti","at":now})
+        if postmortem is not None:
+            trail.append({"label":f"{postmortem} playbook kuralı Kurucu onayına gönderildi","at":now})
         c.execute("UPDATE jobs SET state='done',output=?,finished=?,events=? WHERE id=?",(output,now,json.dumps(trail,ensure_ascii=False),jid))
         request=json.loads(c.execute("SELECT request FROM jobs WHERE id=?",(jid,)).fetchone()[0] or "{}")
     if r["kind"]=="qa_review" and request.get("source"):

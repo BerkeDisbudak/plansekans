@@ -181,6 +181,18 @@ def application(local):
                     break
         return jsonify(report)
 
+    @app.get("/api/playbook")
+    def playbook_rules():
+        import playbook
+        return jsonify(playbook.listing())
+
+    @app.post("/api/playbook/decide")
+    def playbook_decide():
+        if g.seat!="owner" or not local:
+            abort(403)
+        import playbook
+        return jsonify(playbook.decide(request.json.get("id"),request.json.get("approve"),NAMES[g.seat]))
+
     @app.get("/api/p/<key>/originality")
     def originality_report(key):
         import originality
@@ -253,7 +265,11 @@ def application(local):
                 if not match or not manifest.exists():
                     raise ValueError("Bu çıktının zaman çizelgesi bulunamadı.")
                 timeline=json.loads(manifest.read_text(encoding="utf-8"))
-            return jsonify(youtube.retention(str(b.get("csv","")),timeline))
+            points=youtube.retention(str(b.get("csv","")),timeline)
+            if points:
+                import playbook
+                playbook.queue_postmortem(key,jid,points,timeline)
+            return jsonify(points)
         abort(404)
 
     @app.get("/api/p/<key>/jobs")
