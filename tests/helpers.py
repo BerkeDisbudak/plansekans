@@ -14,13 +14,14 @@ def scenes(texts, seconds=2, style="diorama"):
     return [dict(title=f"Sahne {i + 1}", voice=t, seconds=seconds, style=style, objects=OBJECTS) for i, t in enumerate(texts)]
 
 
-def wait_job(jid, timeout=180):
+def wait_job(jid, timeout=180, settle=None):
     import store
     end = time.time() + timeout
     while time.time() < end:
         with store.db() as c:
             row = c.execute("SELECT state,output,events FROM jobs WHERE id=?", (jid,)).fetchone()
-        if row["state"] not in ("running",):
+        labels = [e["label"] for e in json.loads(row["events"] or "[]")]
+        if row["state"] not in ("running",) and (settle is None or any(settle in l for l in labels)):
             return row["state"], row["output"], [e["label"] for e in json.loads(row["events"] or "[]")]
         time.sleep(.2)
     raise AssertionError("iş zamanında bitmedi")

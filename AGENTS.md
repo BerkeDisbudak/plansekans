@@ -12,6 +12,7 @@ ajanlar (Claude Code, Codex, Gemini, OpenCode) içindir; kullanıcı kılavuzu `
 - `mcp_server.py` — stdio MCP köprüsü (`pending_assignments`, `return_draft`, `production_brief`, `read_project`…).
 - `visual.py` (Pillow+ffmpeg yerleşik render), `engines.py` + `engines/` (Remotion/HyperFrames), `narration.py` + `voice_engines.py` (Windows SAPI/Piper/Kokoro/Azure/ElevenLabs), `postproduction.py`.
 - `originality.py` — render öncesi/sonrası son 5 tamamlanmış projeyle benzerlik uyarısı (engellemez). Eşikler: `ATOLYE_SIMILARITY_TEXT` (0.35), `_STRUCTURE` (0.90), `_VISUAL` (0.92); gerekçeler modül başında.
+- `qa.py` — render sonrası QA kapısı (süre, siyah/donmuş kare, ses + −16…−13 LUFS, çözünürlük/fps) ve 6 anahtar kare; ardından MCP'de `qa_review` ataması (`qa_frames` aracı, sağlayıcı `ATOLYE_QA_PROVIDER`, varsayılan claude). MP4'ü engellemez.
 - `youtube.py`, `performance.py` — YouTube referans/analitik; `production.py` yapım brifi; `static/` arayüz.
 - Veri: `.plansekans/` (git dışı). `atolye-data/studio.sqlite3` veritabanı; aynı klasörde medya, render çıktıları (`<iş>.mp4/.srt/.timeline.json`), loglar. `ATOLYE_WORK_HOME` / `ATOLYE_DATA` ile taşınabilir.
 

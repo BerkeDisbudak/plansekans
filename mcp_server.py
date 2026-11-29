@@ -4,8 +4,8 @@
 """Local stdio bridge. Run in the host account's chosen agent client."""
 import json
 from typing import Any
-from mcp.server.fastmcp import FastMCP
-from mcp.types import ToolAnnotations
+from mcp.server.fastmcp import FastMCP, Image
+from mcp.types import ImageContent, ToolAnnotations
 import store
 import jobs
 import editorial
@@ -72,6 +72,11 @@ def youtube_task_inputs(kind:str,project_id:str,request:dict[str,Any]|None=None)
         from performance import agent_context
         data["performance"]=agent_context(project_id)
     return data
+
+@mcp.tool(annotations=read_only)
+def qa_frames(job_id:str) -> list[ImageContent]:
+    """For a qa_review assignment: the 6 evenly spaced keyframes (JPEG) of the render under review. Inspect overflowing text, legibility and the Reels/Shorts safe area."""
+    return [Image(path=str(path)).to_image_content() for path in jobs.qa_frames(job_id)]
 
 @mcp.tool()
 def return_draft(job_id:str,output:str) -> dict:

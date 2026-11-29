@@ -53,7 +53,8 @@ async function api(path,body){const r=await fetch("/api/"+path,body===undefined?
  const obj=await r.json();if(!r.ok)throw Error(obj.error||"İşlem tamamlanamadı.");return obj;
 }
 const endpoint=x=>"p/"+p.id+(x?"/"+x:"");
-const fromJob=j=>home.tasks[j.kind]?.name||renders[j.kind]||(j.kind==="transcribe"?"Konuşma altyazısı":j.kind);
+const reviewNames={qa_review:"Görsel QA raporu",postmortem:"Post-mortem"};
+const fromJob=j=>home.tasks[j.kind]?.name||renders[j.kind]||reviewNames[j.kind]||(j.kind==="transcribe"?"Konuşma altyazısı":j.kind);
 const latest=()=>jobs.find(j=>j.state==="done"&&renders[j.kind]);
 const fmtTime=t=>new Intl.DateTimeFormat("tr",{hour:"2-digit",minute:"2-digit"}).format(new Date(t*1000));
 const durationLabel=seconds=>Math.floor(seconds/60)+":"+String(Math.floor(seconds%60)).padStart(2,"0");

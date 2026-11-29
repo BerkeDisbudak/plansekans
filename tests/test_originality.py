@@ -55,7 +55,7 @@ def test_render_warns_but_does_not_block(data):
     first = store.create("İlk yapım", "Shorts")
     store.update(first["id"], first["rev"], {"script": SCRIPT, "scenes": scenes(SCRIPT.split(". ")[:3])})
     jid = jobs.start(first["id"], 2, "render")
-    state, _, events = wait_job(jid)
+    state, _, events = wait_job(jid, settle="QA")
     assert state == "done"
     assert any("eşik aşılmadı" in e for e in events)  # nothing finished before it
     assert (data / (jid + ".keyframes.json")).is_file()
@@ -63,7 +63,7 @@ def test_render_warns_but_does_not_block(data):
     copy = store.create("Kopya yapım", "Shorts")
     store.update(copy["id"], copy["rev"], {"script": SCRIPT, "scenes": scenes(SCRIPT.split(". ")[:3])})
     jid2 = jobs.start(copy["id"], 2, "render")
-    state, output, events = wait_job(jid2)
+    state, output, events = wait_job(jid2, settle="QA")
     assert state == "done" and output == "MP4"  # warning only, render still delivered
     warnings = [e for e in events if e.startswith("Benzerlik uyarısı")]
     assert warnings and "İlk yapım" in warnings[-1] and "görsel" in warnings[-1] and "metin" in warnings[-1]

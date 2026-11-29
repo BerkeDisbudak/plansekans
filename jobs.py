@@ -61,6 +61,51 @@ def similarity_events(jid,project,rendered=False):
     except Exception as err:
         event(jid,"Özgünlük kontrolü yapılamadı: "+str(err)[:160])
 
+# Agent reviews that write to the job history only (never applied to project fields).
+REVIEWS={"qa_review":{"name":"Görsel QA"}}
+
+def review_provider():
+    provider=os.environ.get("ATOLYE_QA_PROVIDER","claude")
+    return provider if provider in CLIENTS else "claude"
+
+def queue_review(key,kind,request):
+    project=get(key)
+    jid=uuid.uuid4().hex
+    with db(True) as c:
+        c.execute("INSERT INTO jobs(id,project,rev,kind,state,output,created,provider,request,events,brief_snapshot) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                  (jid,key,project["rev"],kind,"queued","",time.time(),review_provider(),json.dumps(request,ensure_ascii=False),
+                   json.dumps([{"label":"Görev alındı","at":time.time()}]),json.dumps(production.report(project),ensure_ascii=False)))
+    return jid
+
+def qa_gate(jid,project,kind,movie):
+    """ffmpeg checks + 6 keyframes, then a qa_review assignment for a vision-capable agent. Never fails the render."""
+    import qa
+    try:
+        report=qa.check(movie,project,kind)
+        report["frames"]=qa.save_frames(movie,DATA,jid)
+        (DATA/(jid+".qa.json")).write_text(json.dumps(report,ensure_ascii=False,indent=1),encoding="utf-8")
+        head,failed=qa.summary(report)
+        event(jid,head)
+        for item in failed:
+            event(jid,"QA · "+item)
+        review=queue_review(project["id"],"qa_review",{"source":jid})
+        event(jid,f"Görsel QA ataması açıldı ({review_provider()} · {review[:8]})")
+    except Exception as err:
+        try:
+            event(jid,"QA kapısı çalışamadı: "+str(err)[:160])
+        except Exception:
+            pass
+
+def qa_frames(jid):
+    """Keyframe files of the render behind a queued qa_review assignment."""
+    with db() as c:
+        r=c.execute("SELECT request FROM jobs WHERE id=? AND kind='qa_review'",(jid,)).fetchone()
+    if not r:
+        raise ValueError("QA görevi bulunamadı.")
+    source=json.loads(r["request"] or "{}").get("source","")
+    report=json.loads((DATA/(source+".qa.json")).read_text(encoding="utf-8"))
+    return [DATA/name for name in report.get("frames",[]) if (DATA/name).is_file()]
+
 def draft_changes(project,kind,output,brief=None):
     field=TASKS[kind]["field"]
     route=voice_direction.for_task(kind,project) if brief is None and project is not None else (brief or {})
@@ -257,6 +302,9 @@ def assignments(provider):
         result=[]
         for r in rows:
             item={k:r[k] for k in ("id","project","rev","kind")}
+            if r["kind"] in REVIEWS:
+                result.append(item|review_assignment(r))
+                continue
             item["instruction"]="Ortak production_brief sürümüne ve varsa önceki onaylı akış çıktısına uy. Yalnız kendi adımını tamamla. "+TASKS[r["kind"]]["prompt"]
             item["request"]=json.loads(r["request"] or "{}")
             item["brief_snapshot"]=json.loads(r["brief_snapshot"]) if r["brief_snapshot"] else production.report(get(r["project"]))
@@ -269,6 +317,16 @@ def assignments(provider):
                 item["workflow"]=flow_context(c,r["workflow"],r["workflow_step"],r["template"],item["request"].get("feedback",""))
             result.append(item)
         return result
+
+def review_assignment(r):
+    import qa
+    request=json.loads(r["request"] or "{}")
+    item={"request":request,"skills":[],"method_guide":"",
+          "brief_snapshot":json.loads(r["brief_snapshot"]) if r["brief_snapshot"] else production.report(get(r["project"]))}
+    if r["kind"]=="qa_review":
+        report=json.loads((DATA/(request["source"]+".qa.json")).read_text(encoding="utf-8"))
+        item|={"instruction":qa.REVIEW_PROMPT,"qa_report":report,"frames":len(report.get("frames",[]))}
+    return item
 
 def deliver(jid,output):
     if not isinstance(output,str) or not output.strip() or len(output)>42000:
@@ -285,6 +343,9 @@ def deliver(jid,output):
         trail=json.loads(c.execute("SELECT events FROM jobs WHERE id=?",(jid,)).fetchone()[0] or "[]")
         trail.append({"label":"İstemci taslağı teslim etti","at":now})
         c.execute("UPDATE jobs SET state='done',output=?,finished=?,events=? WHERE id=?",(output,now,json.dumps(trail,ensure_ascii=False),jid))
+        request=json.loads(c.execute("SELECT request FROM jobs WHERE id=?",(jid,)).fetchone()[0] or "{}")
+    if r["kind"]=="qa_review" and request.get("source"):
+        event(request["source"],f"Görsel QA raporu teslim edildi ({jid[:8]})")
     return {"id":jid,"state":"done"}
 
 def start(key,rev,kind,provider="codex",request=None,workflow=None,supersede=None):
@@ -325,6 +386,7 @@ def start(key,rev,kind,provider="codex",request=None,workflow=None,supersede=Non
     if queued and not needs_evidence:
         return jid
     def work():
+        after=None
         try:
             if kind=="montage":
                 from montage_bridge import encode
@@ -369,6 +431,7 @@ def start(key,rev,kind,provider="codex",request=None,workflow=None,supersede=Non
                 (DATA/(jid+".timeline.json")).write_text(json.dumps(timeline,ensure_ascii=False),encoding="utf-8")
                 (DATA/(jid+".srt")).write_text(subtitles(timeline,project["format"]=="Shorts"),encoding="utf-8")
                 similarity_events(jid,project,rendered=True)
+                after=lambda:qa_gate(jid,project,kind,dest)
                 answer="MP4"
             else:
                 video=None
@@ -392,6 +455,8 @@ def start(key,rev,kind,provider="codex",request=None,workflow=None,supersede=Non
         event(jid,"Çıktı hazır" if state=="done" else "İşlem durdu")
         with db(True) as c:
             c.execute("UPDATE jobs SET state=?,output=?,finished=? WHERE id=?",(state,answer,time.time(),jid))
+        if after and state=="done":
+            after()  # QA runs once the MP4 is already downloadable
     threading.Thread(target=work,daemon=True).start()
     return jid
 
