@@ -1,0 +1,1 @@
+{"name":"atolye-remotion","private":true,"version":"1.0.0","scripts":{"render":"remotion render src.jsx Atolye film.mp4 --concurrency=2","studio":"remotion studio src.jsx"},"dependencies":{"@remotion/cli":"4.0.547","remotion":"4.0.547","react":"19.3.1","react-dom":"19.3.1"}}

@@ -1,0 +1,362 @@
+[
+  {
+    "name": "Drei",
+    "url": "https://github.com/pmndrs/drei",
+    "category": "3D anlatı",
+    "fit": "Perspektif kamera, glTF model ve ışık bileşenleriyle bir geminin dışından makine dairesine inen 3D çekimi React sahnesi olarak kur.",
+    "limit": "Kamera yolu ve hareketin seslendirmeye denk geldiği kareler sahne kodunda tanımlanmalı.",
+    "license": "MIT"
+  },
+  {
+    "name": "CadQuery",
+    "url": "https://github.com/CadQuery/cadquery",
+    "category": "Teknik kesit",
+    "fit": "Bir kanal kapağını, menteşeyi ve su kanalını ölçülere bağlı Python geometrisiyle modelle. STL çıktısını Blender sahnesinde kullan.",
+    "limit": "Parça ölçüleri araştırmadan gelmeli. Işık, malzeme ve hareket için ikinci bir üretim adımı gerekir.",
+    "license": "Apache-2.0"
+  },
+  {
+    "name": "vsketch",
+    "url": "https://github.com/abey79/vsketch",
+    "category": "Gravür",
+    "fit": "Gemi bordasındaki gölgeyi çapraz tarama çizgileriyle kur. Aynı rastgelelik tohumu ve parametrelerle gravür levhasını yeniden SVG olarak üret.",
+    "limit": "Çizgi yönü ve yoğunluğu sahneye göre tasarlanmalı. Çizgilerin küçük ekranda birbirine karışmasını önizlemede kontrol et.",
+    "license": "Kod MIT · belgeler CC BY-NC-SA 4.0"
+  },
+  {
+    "name": "Paper.js",
+    "url": "https://github.com/paperjs/paper.js",
+    "category": "Minyatür",
+    "fit": "Limanı karşıdan görünen yapılar, üstten görünen avlular ve kıvrımlı su yollarıyla çiz. Gemileri ve figürleri ayrı vektör gruplarında tut.",
+    "limit": "Minyatürün figürleri, motifleri ve kompozisyonu için özgün çizimler veya kullanım hakkı belli kaynaklar gerekir.",
+    "license": "MIT"
+  },
+  {
+    "name": "BlenderProc",
+    "url": "https://github.com/DLR-RM/BlenderProc",
+    "category": "3D çekim",
+    "fit": "Tek bir liman modelinden tanımlı kamera konumlarıyla genel plan, yakın plan, derinlik ve nesne maskeleri üret.",
+    "limit": "Blender'ın Python ortamında çalışır. Kamera geçişleri ve kurgu ritmi için ayrı bir zaman çizelgesi gerekir.",
+    "license": "GPL-3.0"
+  },
+  {
+    "name": "Infinigen",
+    "url": "https://github.com/princeton-vl/infinigen",
+    "category": "3D çevre",
+    "fit": "Kıyı arazisi ve bitki örtüsünü prosedürel üret. Hikâyeye özel gemi ve yapıları bu çevreye ayrı modeller olarak yerleştir.",
+    "limit": "Ayrıntılı çevrelerin maliyetini önce küçük bir sahnede ölç. Tarihsel bir limanın coğrafyası için ayrıca referans gerekir.",
+    "license": "BSD-3-Clause (ana depo)"
+  },
+  {
+    "name": "Manim Community",
+    "url": "https://github.com/ManimCommunity/manim",
+    "category": "Veri anlatısı",
+    "fit": "Gemi geçiş sayısını gösteren bir grafiği, hangi sayı söylendiğinde hangi işaretin görüneceği belli olacak biçimde Python ile canlandır.",
+    "limit": "Grafiğin verisi, birimi ve dönemi araştırma dosyasından gelmeli.",
+    "license": "MIT"
+  },
+  {
+    "name": "Motion Canvas",
+    "url": "https://github.com/motion-canvas/motion-canvas",
+    "category": "Hareketli diyagram",
+    "fit": "Bir konteynerin limanlar arasındaki yolunu TypeScript ile çiz. Durakları ve etiketleri seslendirme zamanlarına göre aç.",
+    "limit": "Coğrafi doğruluk için rota ve harita geometrisini ayrıca sağlamak gerekir.",
+    "license": "MIT"
+  },
+  {
+    "name": "Blender",
+    "url": "https://github.com/blender/blender",
+    "category": "3D stüdyo",
+    "fit": "Python ile bir geminin gövdesini, malzemesini, ışığını ve kamera animasyonunu tanımla. Sahneyi arka planda kare dizisine dönüştür.",
+    "limit": "Ağır malzeme ve su simülasyonlarını önce düşük çözünürlükte süre ölçerek dene.",
+    "license": "GPL-3.0-or-later"
+  },
+  {
+    "name": "React Three Fiber",
+    "url": "https://github.com/pmndrs/react-three-fiber",
+    "category": "3D anlatı",
+    "fit": "Bir limanı düzenlenebilir React bileşenleriyle kur; kamera, su ve gemi aynı sahne ağacında hareket etsin.",
+    "limit": "Video dışa aktarırken her hareketi kare numarasına bağla.",
+    "license": "MIT"
+  },
+  {
+    "name": "Remotion",
+    "url": "https://github.com/remotion-dev/remotion",
+    "category": "Kurgu ve render",
+    "fit": "Araştırma metnini, SVG levhaları, harita ve kamera çekimlerini bileşenlerle tek bir kare zaman çizelgesinde kurgula.",
+    "limit": "Kullanım koşulları ekip büyüklüğü ve kullanım senaryosuna göre değişir.",
+    "license": "Remotion License"
+  },
+  {
+    "name": "HyperFrames",
+    "url": "https://github.com/heygen-com/hyperframes",
+    "category": "HTML video",
+    "fit": "HTML ile hazırlanan levha, harita ve altyazıyı seslendirme işaretlerine göre zamanlayıp MP4 üret.",
+    "limit": "Kare doğruluğu için ileri ve geri sarılabilen animasyonlar kullan.",
+    "license": "Apache-2.0"
+  },
+  {
+    "name": "GSAP",
+    "url": "https://github.com/greensock/GSAP",
+    "category": "Hareket",
+    "fit": "Tek bir zaman çizelgesinde okları aşamalı göster, rotayı çiz ve kamerayı konuşmacının vurgusuna göre taşı.",
+    "limit": "Video çıktısı için oynatma zamanını render motoru belirlemeli.",
+    "license": "GSAP Standard License"
+  },
+  {
+    "name": "Theatre.js",
+    "url": "https://github.com/theatre-js/theatre",
+    "category": "Kamera koreografisi",
+    "fit": "Ajanın açtığı kamera ve ışık parametrelerini stüdyoda anahtar karelerle iki editörün ayarlayabileceği biçimde hazırla.",
+    "limit": "Çekimin tekrar üretilebilmesi için editörden dışa aktarılan durumu projeyle birlikte sakla.",
+    "license": "Çekirdek Apache-2.0 · Studio AGPL-3.0"
+  },
+  {
+    "name": "MapLibre GL JS",
+    "url": "https://github.com/maplibre/maplibre-gl-js",
+    "category": "Harita",
+    "fit": "Gerçek liman koordinatları ve rota geometrisi üzerinden seyir hattı ve bölgesel yakınlaşma üret.",
+    "limit": "Taban harita, karo sunucusu ve coğrafi verinin kullanım koşulları ayrı değerlendirilir.",
+    "license": "BSD-3-Clause"
+  },
+  {
+    "name": "claude-youtube",
+    "url": "https://github.com/AgriciDaniel/claude-youtube",
+    "category": "YouTube araştırması",
+    "fit": "Kanal denetimi, fikir, senaryo, paketleme ve analist rollerini hazırlarken deponun iş akışlarını karşılaştır.",
+    "limit": "Kanal ölçümü için gerçek Studio verisi veya yetkilendirilmiş API gerekir. Bazı isteğe bağlı entegrasyonlar ücretlidir.",
+    "license": "MIT"
+  },
+  {
+    "name": "Remotion Elements",
+    "url": "https://www.remotion.dev/elements",
+    "category": "Kurgu bileşenleri",
+    "fit": "Kaynak kodu alınabilen harita, grafik, altyazı ve anlatı katmanları.",
+    "limit": "İstenen bileşenin şartlarına bakın. Özel sahne hareketlerini kendi sürelerinizle tanımlayın.",
+    "license": "Remotion koşulları"
+  },
+  {
+    "name": "glTF JSX",
+    "url": "https://github.com/pmndrs/gltfjsx",
+    "category": "3D anlatı",
+    "fit": "GLB sahneyi nesneleri tek tek düzenlenebilen React Three Fiber bileşenine dönüştürün.",
+    "limit": "Dokular ve varlık dosyaları JSX ile birlikte taşınır.",
+    "license": "MIT"
+  },
+  {
+    "name": "glTF Transform",
+    "url": "https://github.com/donmccurdy/glTF-Transform",
+    "category": "3D varlık işleme",
+    "fit": "GLB varlıklarında kullanılmayan verileri ayıklayın, geometri ve dokuları sıkıştırın.",
+    "limit": "Sıkıştırma yöntemini hedef görüntüleyicide doğrulayın.",
+    "license": "MIT"
+  },
+  {
+    "name": "vpype",
+    "url": "https://github.com/abey79/vpype",
+    "category": "Gravür",
+    "fit": "Gravür SVG’sinde tarama katmanlarını, çizgi birleştirmeyi ve dışa aktarımı komutla yönetin.",
+    "limit": "Video zaman çizelgesi için başka bir motor gerekir.",
+    "license": "MIT"
+  },
+  {
+    "name": "BlenderGIS",
+    "url": "https://github.com/domlysz/BlenderGIS",
+    "category": "Harita",
+    "fit": "Coğrafi raster, vektör ve arazi verisini Blender sahnesine aktarın.",
+    "limit": "Veri kaynağının lisansını ve koordinat sistemini kontrol edin.",
+    "license": "GPL-3.0"
+  },
+  {
+    "name": "Lottie Web",
+    "url": "https://github.com/airbnb/lottie-web",
+    "category": "Hareket",
+    "fit": "Ayrı üretilmiş vektör animasyonlarını web tabanlı sahnelere yerleştirin.",
+    "limit": "Her After Effects efekti Lottie çıktısında desteklenmez.",
+    "license": "MIT"
+  },
+  {
+    "name": "D3",
+    "url": "https://github.com/d3/d3",
+    "category": "Veri anlatısı",
+    "fit": "Metrik serilerini, ölçekleri ve harita projeksiyonunu kontrollü çizimlere dönüştürün.",
+    "limit": "Sahne süresi ve geçişler ayrıca kurgulanır.",
+    "license": "ISC"
+  },
+  {
+    "name": "OpenTimelineIO",
+    "url": "https://github.com/AcademySoftwareFoundation/OpenTimelineIO",
+    "category": "Kurgu aktarımı",
+    "fit": "Klip, zaman aralığı ve kurgu sırasını düzenleyiciler arasında taşıyın.",
+    "limit": "Medya dosyalarını ayrıca paketleyin. Hedef düzenleyicinin adaptörünü doğrulayın.",
+    "license": "Apache-2.0"
+  },
+  {
+    "name": "Claude Animation Skills",
+    "url": "https://github.com/artemnovitckii/claude-animation-skills",
+    "category": "Ajanla animasyon",
+    "fit": "3B çizgi film anlatımı, harita rotası ve patlatılmış kesit gibi üretim desenlerini inceleyin.",
+    "limit": "Kanal görünümünü çoğaltmadan çekim tekniğini alın. Komut ve varlık şartlarını inceleyin.",
+    "license": "Kaynak deposunda doğrulayın"
+  },
+  {
+    "name": "Rough.js",
+    "url": "https://github.com/rough-stuff/rough",
+    "category": "2D illüstrasyon",
+    "fit": "Eskiz estetiğinde SVG ve Canvas şekilleri. Tahta, eğitim ve çizgisel anlatımlar.",
+    "limit": "Sahne süresini Remotion veya HyperFrames yönetir.",
+    "license": "MIT"
+  },
+  {
+    "name": "SVG.js",
+    "url": "https://svgjs.dev/docs/3.2/",
+    "category": "2D illüstrasyon",
+    "fit": "Vektör yolları, etiketler ve işaretlemeleri düzenlenebilir SVG sahnelerinde tut.",
+    "limit": "Ses eşlemesini zaman çizelgesinde kurun.",
+    "license": "MIT"
+  },
+  {
+    "name": "Natural Earth",
+    "url": "https://github.com/nvkelso/natural-earth-vector",
+    "category": "Vox tipi / harita",
+    "fit": "Dünya ve bölge haritalarında kıyı ve sınırları sade veri katmanlarıyla göster.",
+    "limit": "Tarihsel sınırlar için döneme uygun veri bulun.",
+    "license": "Kamu malı"
+  },
+  {
+    "name": "Observable Plot",
+    "url": "https://observablehq.com/plot/",
+    "category": "Vox tipi / veri",
+    "fit": "Karşılaştırma, dağılım ve zaman serilerini işaret vurguları olan SVG grafiklere dönüştür.",
+    "limit": "Doğru ölçek, birim ve kaynak bilgisi gerekir.",
+    "license": "ISC"
+  },
+  {
+    "name": "Vega-Lite",
+    "url": "https://vega.github.io/vega-lite/",
+    "category": "Vox tipi / veri",
+    "fit": "Ajanın JSON üreterek tutarlı grafik tarifleri yazmasını sağlar.",
+    "limit": "Animasyon zamanlaması kurgu motorunda yapılır.",
+    "license": "BSD-3-Clause"
+  },
+  {
+    "name": "Wikimedia Commons",
+    "url": "https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia",
+    "category": "Vox tipi / arşiv",
+    "fit": "Tarih, kültür, konum ve bilim konularında lisansı belirlenebilir arşiv görseli bulun.",
+    "limit": "Her öğenin lisansı ve atıf şartı ayrı kontrol edilir.",
+    "license": "Varlığa göre"
+  },
+  {
+    "name": "Openverse",
+    "url": "https://docs.openverse.org/",
+    "category": "Vox tipi / arşiv",
+    "fit": "Açık lisanslı görsel ve ses adaylarını kaynağıyla keşfedin.",
+    "limit": "Lisansı asıl kaynak sayfasında doğrulayın.",
+    "license": "Varlığa göre"
+  },
+  {
+    "name": "Three.js",
+    "url": "https://threejs.org/docs/",
+    "category": "3D anlatı",
+    "fit": "Kamera, ışık, kesit düzlemleri ve hareketli 3B mekanizma sahneleri.",
+    "limit": "Sahne geometrisi ve ışık kişiselleştirilmeli.",
+    "license": "MIT"
+  },
+  {
+    "name": "Filament",
+    "url": "https://github.com/google/filament",
+    "category": "3D render",
+    "fit": "Fiziksel malzeme ve ışıkla ürün ve model görüntüleri.",
+    "limit": "Yerel araç zinciri veya bağımsız entegrasyon gerekir.",
+    "license": "Apache-2.0"
+  },
+  {
+    "name": "NASA SVS",
+    "url": "https://svs.gsfc.nasa.gov/",
+    "category": "Bilim ve uzay",
+    "fit": "Bilimsel veri görselleştirmeleri ve uzay anlatısı için birincil medya.",
+    "limit": "Medya açıklamasındaki özel kullanım şartlarını kontrol edin.",
+    "license": "Varlığa göre"
+  },
+  {
+    "name": "Piper",
+    "url": "https://github.com/OHF-Voice/piper1-gpl",
+    "category": "Seslendirme",
+    "fit": "Çevrimdışı Türkçe, İngilizce, Almanca ve İspanyolca anlatım.",
+    "limit": "Her konuşmacının model kartına ve kullanım şartlarına bakın.",
+    "license": "GPL-3.0 · model bazında"
+  },
+  {
+    "name": "Kokoro ONNX",
+    "url": "https://github.com/thewh1teagle/kokoro-onnx",
+    "category": "Seslendirme",
+    "fit": "Stüdyodaki Amerikan ve Britanya İngilizcesi anlatıcı adayları.",
+    "limit": "Bu entegrasyonda İngilizce sesler sunuluyor.",
+    "license": "MIT · model Apache-2.0"
+  },
+  {
+    "name": "Azure Neural",
+    "url": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/rest-text-to-speech",
+    "category": "Seslendirme",
+    "fit": "Emel ve Ahmet dahil Türkçe nöral konuşmacılar ve başka diller.",
+    "limit": "Speech hesabı, bölge ve API anahtarı gerekir.",
+    "license": "Sağlayıcı koşulları"
+  },
+  {
+    "name": "ElevenLabs",
+    "url": "https://elevenlabs.io/docs/api-reference/text-to-speech/convert",
+    "category": "Seslendirme",
+    "fit": "Hesaba tanımlı seslerle çok dilli anlatım.",
+    "limit": "Etkin API hesabına ve kotaya bağlıdır.",
+    "license": "Sağlayıcı koşulları"
+  },
+  {
+    "name": "whisper.cpp",
+    "url": "https://github.com/ggml-org/whisper.cpp",
+    "category": "Altyazı ve ses",
+    "fit": "Yüklenen ses için kelime veya parça zamanlaması hedefleyen yerel transkripsiyon.",
+    "limit": "Şu anda Plansekans SRT süreleri sahne ve metin bölümlerinden hesaplanır.",
+    "license": "MIT"
+  },
+  {
+    "name": "Screenwriting Skills",
+    "url": "https://github.com/jtydhr88/screenwriting-skills",
+    "category": "Senaryo",
+    "fit": "Yapı, dramaturji, diyalog ve revizyonu planla.",
+    "limit": "Plansekans dört editoryal beceriyi proje kapsamına kurar.",
+    "license": "MIT"
+  },
+  {
+    "name": "Chatterbox Multilingual",
+    "url": "https://github.com/resemble-ai/chatterbox",
+    "category": "Seslendirme",
+    "fit": "Daha ifadeli yerel Türkçe anlatım için araştırma adayı.",
+    "limit": "Model ve PyTorch kurulumu yapılmadı. Türkçe doğruluğu, üretim hızı ve donanım gereksinimi pilotla ölçülmeli.",
+    "license": "MIT"
+  },
+  {
+    "name": "OpenMontage",
+    "url": "https://github.com/OpenMontageInc/OpenMontage",
+    "category": "Üretim ve teslim",
+    "fit": "Backlot yerel panosunda sahne ve çıktı inceleme. VideoCompose ile kodlama.",
+    "limit": "Plansekans köprüsü proje anlık görüntüsü ve teslim kodlaması sağlar. Üretim sağlayıcıları kendi OpenMontage yapılandırmasını kullanır.",
+    "license": "AGPL-3.0"
+  },
+  {
+    "name": "Faster Whisper",
+    "url": "https://github.com/SYSTRAN/faster-whisper",
+    "category": "Altyazı ve ses",
+    "fit": "Sesli MP4’ten konuşma ve kelime zamanı çıkarır.",
+    "limit": "Ses tanıma metnini yayın öncesi gözden geçirin.",
+    "license": "MIT"
+  },
+  {
+    "name": "YouTube Agent Skill",
+    "url": "https://github.com/jakeschincariol/youtube-agent-skill",
+    "category": "YouTube araştırması",
+    "fit": "Açılış, senaryo, başlık ve kapak, kurgu kararları, Shorts ve izleyici tutma için 11 proje becerisi.",
+    "limit": "Panel editoryal rehberi görev bağlamına alır. Paketin Python araçları proje içinden ayrıca çalıştırılabilir.",
+    "license": "MIT"
+  }
+]

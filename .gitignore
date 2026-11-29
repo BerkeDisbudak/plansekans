@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+node_modules/
+.venv/
+.plansekans/
+.env
+.env.*
+!.env.example
+*.sqlite*
+*.log
+/remote.txt
+/.mcp.json
+/.codex/config.toml
+/.gemini/settings.json
+/opencode.json

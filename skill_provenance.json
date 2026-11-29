@@ -1,0 +1,200 @@
+{
+  "yt-script": {
+    "revision": "a2feb2104981a375ffd4f87ee04f4f5344ac43c6",
+    "url": "https://github.com/jakeschincariol/youtube-agent-skill/blob/a2feb2104981a375ffd4f87ee04f4f5344ac43c6/skills/yt-script/SKILL.md",
+    "sha256": "23fe2c4c52b4dbdae03295d71a8bdede254a94b3d6b0da83b025e8b622020366",
+    "kind": "upstream"
+  },
+  "yt-package": {
+    "revision": "a2feb2104981a375ffd4f87ee04f4f5344ac43c6",
+    "url": "https://github.com/jakeschincariol/youtube-agent-skill/blob/a2feb2104981a375ffd4f87ee04f4f5344ac43c6/skills/yt-package/SKILL.md",
+    "sha256": "0347a791664ff5d05eda87b2535e34ef8177c9e9b5e5c077c2f8113942108506",
+    "kind": "upstream"
+  },
+  "yt-edit": {
+    "revision": "a2feb2104981a375ffd4f87ee04f4f5344ac43c6",
+    "url": "https://github.com/jakeschincariol/youtube-agent-skill/blob/a2feb2104981a375ffd4f87ee04f4f5344ac43c6/skills/yt-edit/SKILL.md",
+    "sha256": "b9f83e8b972e91a4abb5e0f4f9fc4b5cde9e8727609ce1213b0e583718cd8aeb",
+    "kind": "upstream"
+  },
+  "yt-comment": {
+    "revision": "a2feb2104981a375ffd4f87ee04f4f5344ac43c6",
+    "url": "https://github.com/jakeschincariol/youtube-agent-skill/blob/a2feb2104981a375ffd4f87ee04f4f5344ac43c6/skills/yt-comment/SKILL.md",
+    "sha256": "5b569ef7564d9ca271fd158f0cdbd835073eacc887139c7d6d15899142d46892",
+    "kind": "upstream"
+  },
+  "yt-plan": {
+    "revision": "a2feb2104981a375ffd4f87ee04f4f5344ac43c6",
+    "url": "https://github.com/jakeschincariol/youtube-agent-skill/blob/a2feb2104981a375ffd4f87ee04f4f5344ac43c6/skills/yt-plan/SKILL.md",
+    "sha256": "c82983c91e69b1d816a978157dd1b3c37241611ad2a22463ad2c9291ca1b94cd",
+    "kind": "upstream"
+  },
+  "yt-viral": {
+    "revision": "a2feb2104981a375ffd4f87ee04f4f5344ac43c6",
+    "url": "https://github.com/jakeschincariol/youtube-agent-skill/blob/a2feb2104981a375ffd4f87ee04f4f5344ac43c6/skills/yt-viral/SKILL.md",
+    "sha256": "2dae2b23919464450e66dde15eaa0fd6d82dac4ca5c6c553d8bf2d604d38bdb4",
+    "kind": "upstream"
+  },
+  "yt-retention": {
+    "revision": "a2feb2104981a375ffd4f87ee04f4f5344ac43c6",
+    "url": "https://github.com/jakeschincariol/youtube-agent-skill/blob/a2feb2104981a375ffd4f87ee04f4f5344ac43c6/skills/yt-retention/SKILL.md",
+    "sha256": "2777dd1f8f9ea04174bf13c9dc0132be907fb3852380376db359bcf786ba4f8e",
+    "kind": "upstream"
+  },
+  "yt-shorts": {
+    "revision": "a2feb2104981a375ffd4f87ee04f4f5344ac43c6",
+    "url": "https://github.com/jakeschincariol/youtube-agent-skill/blob/a2feb2104981a375ffd4f87ee04f4f5344ac43c6/skills/yt-shorts/SKILL.md",
+    "sha256": "cbaaaf907bb14491baba0ea23e3415f268f7fff21897c6eb487e7cb1113b32c8",
+    "kind": "upstream"
+  },
+  "yt-seo": {
+    "revision": "a2feb2104981a375ffd4f87ee04f4f5344ac43c6",
+    "url": "https://github.com/jakeschincariol/youtube-agent-skill/blob/a2feb2104981a375ffd4f87ee04f4f5344ac43c6/skills/yt-seo/SKILL.md",
+    "sha256": "7ce49d03104f4f94698ba57a3ef7aa826b697cd01cbc95d7d18dca912287c046",
+    "kind": "upstream"
+  },
+  "yt-chapters": {
+    "revision": "a2feb2104981a375ffd4f87ee04f4f5344ac43c6",
+    "url": "https://github.com/jakeschincariol/youtube-agent-skill/blob/a2feb2104981a375ffd4f87ee04f4f5344ac43c6/skills/yt-chapters/SKILL.md",
+    "sha256": "06d2fc094d59ec6da73d812bd7b21590f8099352922ea2e3151b45922bf315b3",
+    "kind": "upstream"
+  },
+  "yt-audit": {
+    "revision": "a2feb2104981a375ffd4f87ee04f4f5344ac43c6",
+    "url": "https://github.com/jakeschincariol/youtube-agent-skill/blob/a2feb2104981a375ffd4f87ee04f4f5344ac43c6/skills/yt-audit/SKILL.md",
+    "sha256": "a4d6583d9d8ef274bb589abd3c222330bcd5d731b1a05d921dd0d25b8b1ecb98",
+    "kind": "upstream"
+  },
+  "sw-story-structure": {
+    "revision": "81110874ee98d4415f86efb8310e06b0e778e2d9",
+    "url": "https://github.com/jtydhr88/screenwriting-skills/blob/81110874ee98d4415f86efb8310e06b0e778e2d9/plugins/screenwriting/skills/sw-story-structure/SKILL.md",
+    "sha256": "342aeeabd58cd40446d46673ca7ca8b7fadc38fe0ed8de518469ef8e87faa64a",
+    "kind": "upstream"
+  },
+  "sw-scene-craft": {
+    "revision": "81110874ee98d4415f86efb8310e06b0e778e2d9",
+    "url": "https://github.com/jtydhr88/screenwriting-skills/blob/81110874ee98d4415f86efb8310e06b0e778e2d9/plugins/screenwriting/skills/sw-scene-craft/SKILL.md",
+    "sha256": "8e17bd548c7b27e7c88d8bceb498cf7d61e545d567085efecb1e4818f4e0e902",
+    "kind": "upstream"
+  },
+  "sw-dialogue": {
+    "revision": "81110874ee98d4415f86efb8310e06b0e778e2d9",
+    "url": "https://github.com/jtydhr88/screenwriting-skills/blob/81110874ee98d4415f86efb8310e06b0e778e2d9/plugins/screenwriting/skills/sw-dialogue/SKILL.md",
+    "sha256": "9d1ff48f5f804937c1a370cc663cc5c164189ae229bcf47b421f1c2c71eb2cb0",
+    "kind": "upstream"
+  },
+  "sw-workflow": {
+    "revision": "81110874ee98d4415f86efb8310e06b0e778e2d9",
+    "url": "https://github.com/jtydhr88/screenwriting-skills/blob/81110874ee98d4415f86efb8310e06b0e778e2d9/plugins/screenwriting/skills/sw-workflow/SKILL.md",
+    "sha256": "5fda088a1cad45411a044fb38edee63942179987fa102289cd14d6457a0001ee",
+    "kind": "upstream"
+  },
+  "sw-genre-anatomy": {
+    "revision": "81110874ee98d4415f86efb8310e06b0e778e2d9",
+    "url": "https://github.com/jtydhr88/screenwriting-skills/blob/81110874ee98d4415f86efb8310e06b0e778e2d9/plugins/screenwriting/skills/sw-genre-anatomy/SKILL.md",
+    "sha256": "055245ddb7cf27a9267f3c3230d0dd75603e014aa5fedcb83de060abe9effaca",
+    "kind": "upstream"
+  },
+  "sw-character-conflict": {
+    "revision": "81110874ee98d4415f86efb8310e06b0e778e2d9",
+    "url": "https://github.com/jtydhr88/screenwriting-skills/blob/81110874ee98d4415f86efb8310e06b0e778e2d9/plugins/screenwriting/skills/sw-character-conflict/SKILL.md",
+    "sha256": "fffc377f5b5a21360ce85fa455862c40731c8c0a5c85bf8c13ead552819053f4",
+    "kind": "upstream"
+  },
+  "sw-format-adaptation": {
+    "revision": "81110874ee98d4415f86efb8310e06b0e778e2d9",
+    "url": "https://github.com/jtydhr88/screenwriting-skills/blob/81110874ee98d4415f86efb8310e06b0e778e2d9/plugins/screenwriting/skills/sw-format-adaptation/SKILL.md",
+    "sha256": "8d819e136a9e9178c801cca59856482ede6f4f1dedc3f9e293df6c15bdd49511",
+    "kind": "upstream"
+  },
+  "claude-youtube/analyze": {
+    "revision": "84c3fa6805200632fadb4fe2795ef265511271c7",
+    "url": "https://github.com/AgriciDaniel/claude-youtube/blob/84c3fa6805200632fadb4fe2795ef265511271c7/skills/claude-youtube/sub-skills/analyze.md",
+    "sha256": "5450b9c887129ea5b56e42f3d15fbab763cf81c55ae979b4e584cea50175e1d5",
+    "kind": "upstream"
+  },
+  "claude-youtube/audit": {
+    "revision": "84c3fa6805200632fadb4fe2795ef265511271c7",
+    "url": "https://github.com/AgriciDaniel/claude-youtube/blob/84c3fa6805200632fadb4fe2795ef265511271c7/skills/claude-youtube/sub-skills/audit.md",
+    "sha256": "42ec6aa69ae19959a3a6c3050e7d60b4a28643959c9d3ef7b9162d24ef533f1c",
+    "kind": "upstream"
+  },
+  "claude-youtube/calendar": {
+    "revision": "84c3fa6805200632fadb4fe2795ef265511271c7",
+    "url": "https://github.com/AgriciDaniel/claude-youtube/blob/84c3fa6805200632fadb4fe2795ef265511271c7/skills/claude-youtube/sub-skills/calendar.md",
+    "sha256": "939434367abb158cf5c8a21b5e798f37fdf775f4bc85d62bfd7c35dbc2011013",
+    "kind": "upstream"
+  },
+  "claude-youtube/competitor": {
+    "revision": "84c3fa6805200632fadb4fe2795ef265511271c7",
+    "url": "https://github.com/AgriciDaniel/claude-youtube/blob/84c3fa6805200632fadb4fe2795ef265511271c7/skills/claude-youtube/sub-skills/competitor.md",
+    "sha256": "15bd05f6fd231346a4df16e262fc15d7a0abdd648d782e3d5678ecc51133f452",
+    "kind": "upstream"
+  },
+  "claude-youtube/hook": {
+    "revision": "84c3fa6805200632fadb4fe2795ef265511271c7",
+    "url": "https://github.com/AgriciDaniel/claude-youtube/blob/84c3fa6805200632fadb4fe2795ef265511271c7/skills/claude-youtube/sub-skills/hook.md",
+    "sha256": "3bd3888e97ab8d8d76bb5dcaccd6256f7edfa0d17ee41f6e120296e8bf1ea44d",
+    "kind": "upstream"
+  },
+  "claude-youtube/ideate": {
+    "revision": "84c3fa6805200632fadb4fe2795ef265511271c7",
+    "url": "https://github.com/AgriciDaniel/claude-youtube/blob/84c3fa6805200632fadb4fe2795ef265511271c7/skills/claude-youtube/sub-skills/ideate.md",
+    "sha256": "dd19db530e6bf530cb4e423cc18439786bacf658ec53e3698d389ad3b5268a72",
+    "kind": "upstream"
+  },
+  "claude-youtube/metadata": {
+    "revision": "84c3fa6805200632fadb4fe2795ef265511271c7",
+    "url": "https://github.com/AgriciDaniel/claude-youtube/blob/84c3fa6805200632fadb4fe2795ef265511271c7/skills/claude-youtube/sub-skills/metadata.md",
+    "sha256": "b2004fafe21ef6075ee63b65f9f9786ef3e9c681d008a9c3dd3ea50295003947",
+    "kind": "upstream"
+  },
+  "claude-youtube/monetize": {
+    "revision": "84c3fa6805200632fadb4fe2795ef265511271c7",
+    "url": "https://github.com/AgriciDaniel/claude-youtube/blob/84c3fa6805200632fadb4fe2795ef265511271c7/skills/claude-youtube/sub-skills/monetize.md",
+    "sha256": "1be67f0384f3bb31fc3d49a27d5ee202b50b9efda5c97f6b370e6de501c447bf",
+    "kind": "upstream"
+  },
+  "claude-youtube/repurpose": {
+    "revision": "84c3fa6805200632fadb4fe2795ef265511271c7",
+    "url": "https://github.com/AgriciDaniel/claude-youtube/blob/84c3fa6805200632fadb4fe2795ef265511271c7/skills/claude-youtube/sub-skills/repurpose.md",
+    "sha256": "3f897144dcde726c54751d12f4cd2a73d4d4abdb6573e54faf5edbed73154e35",
+    "kind": "upstream"
+  },
+  "claude-youtube/script": {
+    "revision": "84c3fa6805200632fadb4fe2795ef265511271c7",
+    "url": "https://github.com/AgriciDaniel/claude-youtube/blob/84c3fa6805200632fadb4fe2795ef265511271c7/skills/claude-youtube/sub-skills/script.md",
+    "sha256": "2256ea592d127f0d4fbc8c1b470860db609f352ab1c190285b24b302625e680c",
+    "kind": "upstream"
+  },
+  "claude-youtube/seo": {
+    "revision": "84c3fa6805200632fadb4fe2795ef265511271c7",
+    "url": "https://github.com/AgriciDaniel/claude-youtube/blob/84c3fa6805200632fadb4fe2795ef265511271c7/skills/claude-youtube/sub-skills/seo.md",
+    "sha256": "cc29a9ff2ff8078b291bc49ce4142e08e9fe20e240f7344417c364fe56fa952c",
+    "kind": "upstream"
+  },
+  "claude-youtube/shorts": {
+    "revision": "84c3fa6805200632fadb4fe2795ef265511271c7",
+    "url": "https://github.com/AgriciDaniel/claude-youtube/blob/84c3fa6805200632fadb4fe2795ef265511271c7/skills/claude-youtube/sub-skills/shorts.md",
+    "sha256": "5a274db7f6bc02334b76284b2c2b1d5b753cb72a6ac4ed89da7d9b4c710d89d3",
+    "kind": "upstream"
+  },
+  "claude-youtube/strategy": {
+    "revision": "84c3fa6805200632fadb4fe2795ef265511271c7",
+    "url": "https://github.com/AgriciDaniel/claude-youtube/blob/84c3fa6805200632fadb4fe2795ef265511271c7/skills/claude-youtube/sub-skills/strategy.md",
+    "sha256": "603244f0c90f0139414c726c4ef547f6d2d7fc8b5e6a4e10a0def6a9e20404d4",
+    "kind": "upstream"
+  },
+  "claude-youtube/thumbnail": {
+    "revision": "84c3fa6805200632fadb4fe2795ef265511271c7",
+    "url": "https://github.com/AgriciDaniel/claude-youtube/blob/84c3fa6805200632fadb4fe2795ef265511271c7/skills/claude-youtube/sub-skills/thumbnail.md",
+    "sha256": "94c83927b2b54ab0c41aa799ea2c0782791242f0baccb72ef770427a17035fff",
+    "kind": "upstream"
+  },
+  "what-if-mechanism": {
+    "revision": "86f70106c9aeae1334184467da5776c533ada3bc",
+    "url": "https://github.com/artemnovitckii/claude-animation-skills/blob/86f70106c9aeae1334184467da5776c533ada3bc/skills/zach-d-films/SKILL.md",
+    "sha256": "eeda3e4a59e4f8cd5e873465303a84bd04ff8c6c3aef3aa5be16af94feee5744",
+    "kind": "adaptation"
+  }
+}
