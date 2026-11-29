@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 import os
+import platform
 import re
 import shutil
 import socket
@@ -39,6 +40,41 @@ def configure(python):
     (ROOT/".codex").mkdir(exist_ok=True)
     (ROOT/".codex"/"config.toml").write_text("[mcp_servers.plansekans]\ncommand = "+json.dumps(entry[0])+"\nargs = "+json.dumps(entry[1:])+"\n",encoding="utf-8")
 
+# cloudflared is pinned and verified before every start. To upgrade, change the
+# version and copy both SHA256 values from the "SHA256 Checksums" section of the
+# official release notes: https://github.com/cloudflare/cloudflared/releases/tag/2026.10.7
+# (values below were also re-computed from the downloaded files on 2026-11-29).
+CLOUDFLARED_VERSION="2026.10.7"
+CLOUDFLARED_ASSETS={
+    "win32":("cloudflared-windows-amd64.exe","2493dbc168923bb3e59e5e7716f71deced92992eea9acd6e9d74f84ac7751343"),
+    "linux":("cloudflared-linux-amd64","1f99fb518b83dec2ba8d870a7cc991d82a77e6196295a3d2754ba17ab9f91872"),
+}
+
+def sha256(path):
+    h=hashlib.sha256()
+    with path.open("rb") as f:
+        for block in iter(lambda:f.read(1<<20),b""):
+            h.update(block)
+    return h.hexdigest()
+
+def cloudflared(assets=None):
+    """Return a verified cloudflared binary, downloading the pinned release if needed."""
+    asset,expected=(assets or CLOUDFLARED_ASSETS).get(sys.platform,(None,None))
+    if not asset or platform.machine().lower() not in ("amd64","x86_64"):
+        raise RuntimeError(f"Bu platform için sabitlenmiş cloudflared yok ({sys.platform}/{platform.machine()}).")
+    exe=WORK/(f"cloudflared-{CLOUDFLARED_VERSION}"+(".exe" if sys.platform=="win32" else ""))
+    if not exe.exists():
+        temp=exe.with_name(exe.name+".download")
+        urllib.request.urlretrieve(f"https://github.com/cloudflare/cloudflared/releases/download/{CLOUDFLARED_VERSION}/{asset}",temp)
+        temp.replace(exe)
+    actual=sha256(exe)
+    if actual!=expected:
+        exe.unlink(missing_ok=True)
+        raise RuntimeError(f"cloudflared dosya özeti eşleşmedi; dosya silindi ve çalıştırılmadı. Beklenen {expected}, gelen {actual}.")
+    if sys.platform!="win32":
+        exe.chmod(0o755)
+    return exe
+
 def tunnel():
     address=DATA/"remote.txt"
     log=DATA/"tunnel.log"
@@ -50,16 +86,7 @@ def tunnel():
         except OSError:
             pass
     address.unlink(missing_ok=True)
-    exe=WORK/"cloudflared.exe"
-    if not exe.exists():
-        url="https://api.github.com/repos/cloudflare/cloudflared/releases/latest"
-        release=json.load(urllib.request.urlopen(url,timeout=20))
-        asset=next(a for a in release["assets"] if a["name"]=="cloudflared-windows-amd64.exe")
-        temp=exe.with_suffix(".download")
-        urllib.request.urlretrieve(asset["browser_download_url"],temp)
-        if "sha256:"+hashlib.sha256(temp.read_bytes()).hexdigest()!=asset["digest"]:
-            raise RuntimeError("Tünel indirmesinin dosya özeti eşleşmedi.")
-        temp.replace(exe)
+    exe=cloudflared()
     offset=log.stat().st_size if log.exists() else 0
     proc=hidden([str(exe),"tunnel","--no-autoupdate","--protocol","http2","--url",SHARED],log)
     for _ in range(60):
