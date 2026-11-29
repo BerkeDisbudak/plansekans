@@ -113,9 +113,16 @@ def _svg(scene, width, height, key):
     if scene.get('overlay'):
         label=scene['overlay']
         size=min(width,height)*min(.044,1.46/len(label))
-        out.append(f'<rect x="{width*.08}" y="{height*.075}" width="{width*.84}" height="{size*1.85}" rx="6" fill="#173234"/>')
-        out.append(f'<text x="{width*.095}" y="{height*.075+size*1.25}" font-family="Arial" font-size="{size:.1f}" fill="#fff8e8">{html.escape(label)}</text>')
+        # Vertical video: below the top 14% and clear of the right 12% (Shorts/Reels UI).
+        x,y,span=(width*.06,height*.16,width*.80) if height>width else (width*.08,height*.075,width*.84)
+        out.append(f'<rect x="{x}" y="{y}" width="{span}" height="{size*1.85}" rx="6" fill="#173234"/>')
+        out.append(f'<text x="{x+width*.015}" y="{y+size*1.25}" font-family="Arial" font-size="{size:.1f}" fill="#fff8e8">{html.escape(label)}</text>')
     return ''.join(out) + '</svg>'
+
+
+def _caption_box(width, height):
+    """Vertical video keeps captions above the bottom 20% and inside 14–86% horizontally."""
+    return 'bottom:24%;left:14%;right:14%' if height > width else 'bottom:8%;left:10%;right:10%'
 
 
 def _captions(scene, frames, portrait):
@@ -142,14 +149,14 @@ def _hyperframes(project_dir, film, runtime):
             audio.append(f'<audio id="{key}-voice" class="clip" data-start="{start}" data-duration="{shot["audioSeconds"]}" data-track-index="{track}" src="{shot["audio"]}"></audio>')
         captions = []
         for i,part in enumerate(shot['captions']):
-            captions.append(f'<div id="{key}-caption-{i}" class="clip subtitle" style="position:absolute;bottom:8%;left:10%;right:10%;z-index:2;text-align:center;font:600 {round(min(w,h)*.041)}px/1.25 Arial,sans-serif;color:#fff8e8" data-start="{part["start"]/FPS}" data-duration="{(part["end"]-part["start"])/FPS}" data-track-index="2"><span style="background:#173234;border-radius:4px;padding:3px 12px;box-decoration-break:clone">{html.escape(part["text"])}</span></div>')
+            captions.append(f'<div id="{key}-caption-{i}" class="clip subtitle" style="position:absolute;{_caption_box(w,h)};z-index:2;text-align:center;font:600 {round(min(w,h)*.041)}px/1.25 Arial,sans-serif;color:#fff8e8" data-start="{part["start"]/FPS}" data-duration="{(part["end"]-part["start"])/FPS}" data-track-index="2"><span style="background:#173234;border-radius:4px;padding:3px 12px;box-decoration-break:clone">{html.escape(part["text"])}</span></div>')
         edge=min(.45,duration*.3)
         entrance=f'tl.fromTo(root, {{opacity:0}}, {{opacity:1,duration:{edge},ease:"none"}}, 0);' if shot["fade"] in ("in","both") else ""
         exit=f'tl.to(root, {{opacity:0,duration:{edge},ease:"none"}}, {duration-edge});' if shot["fade"] in ("out","both") else ""
         template = f'''<template>
 <style>
 #{key}, #{key} .art {{position:absolute;inset:0}}
-#{key} .subtitle {{position:absolute;bottom:8%;left:10%;right:10%;text-align:center;font:600 {round(min(w,h)*.041)}px/1.25 Arial,sans-serif;color:#fff8e8}}
+#{key} .subtitle {{position:absolute;{_caption_box(w,h)};text-align:center;font:600 {round(min(w,h)*.041)}px/1.25 Arial,sans-serif;color:#fff8e8}}
 #{key} .subtitle span {{background:#173234;border-radius:4px;padding:3px 12px;box-decoration-break:clone}}
 </style>
 <div id="root" data-composition-id="{key}" data-width="{w}" data-height="{h}" style="position:absolute;inset:0"><div id="{key}-art" class="art" style="position:absolute;inset:0">{shot['svg']}</div>{''.join(captions)}</div>

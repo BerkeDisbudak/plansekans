@@ -467,8 +467,9 @@ def still(scene,width,height,t=0.5,transition=True):
     label=scene.get("overlay","")
     if label:
         size=max(10,round(min(w,h)*min(.044,1.46/max(1,len(label)))))
-        x,y=w*.09,h*.085
-        d.rounded_rectangle((x-8,y-5,w*.91,y+size*1.55),radius=5,fill="#173234")
+        # Vertical video: stay below the top 14% and clear of the right 12% (Shorts/Reels UI).
+        x,y,right=(w*.07,h*.16,w*.85) if h>w else (w*.09,h*.085,w*.91)
+        d.rounded_rectangle((x-8,y-5,right,y+size*1.55),radius=5,fill="#173234")
         d.text((x,y),label,font=_font(size),fill="#fff8e8")
     if transition and fade_opacity(scene,t)<1:
         img=Image.blend(Image.new("RGB",(w,h),"#173234"),img,fade_opacity(scene,t))
@@ -496,7 +497,7 @@ def _caption(frame,text):
     current=''
     for word in words:
         next_line=(current+' '+word).strip()
-        if current and d.textlength(next_line,font=f)>w*.83:
+        if current and d.textlength(next_line,font=f)>w*(.72 if h>w else .83):
             lines.append(current)
             current=word
         else:
@@ -504,7 +505,7 @@ def _caption(frame,text):
     if current:
         lines.append(current)
     lines=lines[:3]
-    y=h*.94-len(lines)*f.size*1.32
+    y=h*(.76 if h>w else .94)-len(lines)*f.size*1.32  # vertical: above the bottom 20% UI band
     for line in lines:
         tw=d.textlength(line,font=f)
         d.rounded_rectangle(((w-tw)/2-8,y-3,(w+tw)/2+8,y+f.size+5),radius=4,fill='#173131')

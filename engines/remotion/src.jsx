@@ -27,7 +27,7 @@ function Shot({shot}) {
     ["out","both"].includes(shot.fade)?(shot.frames-1-frame)/fadeFrames:1);
   return <AbsoluteFill style={{backgroundColor:"#173234", overflow:"hidden"}}>
     <div ref={group} style={{position:"absolute", inset:0,opacity}} dangerouslySetInnerHTML={{__html:shot.svg}}/>
-    {caption && <div style={{position:"absolute", left:"10%", right:"10%", bottom:"8%",
+    {caption && <div style={{position:"absolute", ...(film.height>film.width?{left:"14%",right:"14%",bottom:"24%"}:{left:"10%",right:"10%",bottom:"8%"}),
       textAlign:"center", fontFamily:"Arial, sans-serif", fontSize:Math.round(Math.min(film.width,film.height)*.041),
       fontWeight:600, lineHeight:1.25, color:"#fff8e8",opacity}}>
       <span style={{backgroundColor:"#173234",boxDecorationBreak:"clone",padding:"3px 12px",borderRadius:4}}>{caption.text}</span>
