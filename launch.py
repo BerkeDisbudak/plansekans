@@ -12,7 +12,7 @@ import time
 import urllib.request
 import webbrowser
 from pathlib import Path
-from runtime_paths import ROOT, WORK, DATA, LEGACY_LAYOUT
+from runtime_paths import ROOT, WORK, DATA, LEGACY_LAYOUT, venv_python
 
 LOCAL="http://127.0.0.1:"+os.environ.get("ATOLYE_PORT","8741")
 SHARED="http://127.0.0.1:"+os.environ.get("ATOLYE_SHARED_PORT","8742")
@@ -80,7 +80,7 @@ def main():
     parser.add_argument("--share",action=argparse.BooleanOptionalAction,default=LEGACY_LAYOUT)
     args=parser.parse_args()
     DATA.mkdir(exist_ok=True,parents=True)
-    runtime=WORK/"runtime"/"Scripts"/"python.exe"
+    runtime=venv_python(WORK/"runtime")
     if not runtime.exists():
         subprocess.run(["uv","venv","--python","3.11",str(WORK/"runtime")],check=True)
         subprocess.run(["uv","pip","install","--python",str(runtime),"-r",str(ROOT/"requirements.txt")],check=True)

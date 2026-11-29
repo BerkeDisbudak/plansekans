@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import sys
 import urllib.error
 import urllib.request
 import wave
@@ -71,13 +72,14 @@ def eleven_voices():
     return [{"id":v["voice_id"],"name":v["name"],"language":"multi","engine":"elevenlabs"} for v in body.get("voices",[]) if v.get("voice_id") and v.get("name")]
 
 def catalog(windows):
+    windows=windows if sys.platform=="win32" else []
     voices=[v|{"engine":"windows"} for v in windows]
     for engine,data,ready in (("piper",PIPER,piper_ready),("kokoro",KOKORO,lambda _:kokoro_ready()),("azure",AZURE,lambda _:azure_ready())):
         voices.extend({"id":key,"name":name,"language":lang,"engine":engine} for key,(name,lang) in data.items() if ready(key))
     return {"voices":voices,"languages":LANGUAGES,"providers":[
         {"id":"piper","name":"Piper · yerel","ready":any(piper_ready(v) for v in PIPER),"status":"Türkçe ve çok dilli ONNX modelleri"},
         {"id":"kokoro","name":"Kokoro · yerel","ready":kokoro_ready(),"status":"İngilizce anlatıcı seti"},
-        {"id":"windows","name":"Windows · yerel","ready":bool(windows),"status":"Windows’ta kurulu konuşmacılar"},
+        *([{"id":"windows","name":"Windows · yerel","ready":bool(windows),"status":"Windows’ta kurulu konuşmacılar"}] if sys.platform=="win32" else []),
         {"id":"azure","name":"Azure Neural · bulut","ready":azure_ready(),"status":"ATOLYE_AZURE_SPEECH_KEY ve ATOLYE_AZURE_SPEECH_REGION gerekli"},
         {"id":"elevenlabs","name":"ElevenLabs · bulut","ready":eleven_ready(),"status":"ATOLYE_ELEVENLABS_KEY gerekli"},
         {"id":"recording","name":"Kendi kaydım","ready":True,"status":"Sahneye yüklenen WAV dosyası"},

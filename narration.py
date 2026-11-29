@@ -3,6 +3,7 @@ import math
 import os
 import re
 import subprocess
+import sys
 import tempfile
 import wave
 from pathlib import Path
@@ -29,6 +30,8 @@ def numeric(scene,key,default,minimum,maximum):
     return value
 
 def list_voices():
+    if sys.platform!="win32":
+        return []
     from winrt.windows.media.speechsynthesis import SpeechSynthesizer
     return [dict(id=v.id,name=v.display_name,language=v.language) for v in SpeechSynthesizer.all_voices]
 
@@ -57,8 +60,6 @@ def configured_scenes(project):
     return scenes
 
 async def speech_files(scenes,folder,perform=True):
-    from winrt.windows.media.speechsynthesis import SpeechSynthesizer
-    from winrt.windows.storage.streams import DataReader
     voices=None
     result=[]
     for i,s in enumerate(scenes):
@@ -121,6 +122,10 @@ async def speech_files(scenes,folder,perform=True):
             normalize(regular,output,filters)
             result.append(output)
             continue
+        if sys.platform!="win32":
+            raise ValueError("Windows konuşma sesi yalnızca Windows’ta kullanılabilir. Piper veya Kokoro sesi seçin, WAV yükleyin ya da Sessiz kullanın.")
+        from winrt.windows.media.speechsynthesis import SpeechSynthesizer
+        from winrt.windows.storage.streams import DataReader
         if voices is None:
             voices=list(SpeechSynthesizer.all_voices)
         wanted=s.get("voiceName")
